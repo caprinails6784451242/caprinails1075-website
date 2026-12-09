@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://caprinails1075.com/sitemap.xml
