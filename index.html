@@ -119,7 +119,7 @@
   .rule{width:64px;height:3px;background:var(--gold);border-radius:2px;margin:14px auto 0}
 
   /* featured pedicures */
-  .promo-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+  .promo-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:22px}
   @media (max-width:820px){ .promo-grid{grid-template-columns:1fr;max-width:420px;margin:0 auto} }
   .promo{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow)}
   .promo img{width:100%;aspect-ratio:3/4;object-fit:cover}
@@ -303,10 +303,26 @@
     <div class="wrap">
       <div class="sec-head">
         <h2>Guest-Favorite Pedicures</h2>
-        <p>Three of our most-loved spa pedicures — every pedicure can add gel polish for +$15.</p>
+        <p>All seven of our spa pedicures — every pedicure can add gel polish for +$15.</p>
         <div class="rule"></div>
       </div>
       <div class="promo-grid">
+        <article class="promo">
+          <img src="assets/promo-classic.jpg" alt="Feet soaking in a pink spa pedicure bowl" />
+          <div class="p-in">
+            <h3>Classic Pedicure</h3>
+            <div class="p-price">$33</div>
+            <p>Softening soak, nail trimming, cuticle care, buffing and a light foot massage with lotion.</p>
+          </div>
+        </article>
+        <article class="promo">
+          <img src="assets/promo-deluxe.jpg" alt="Feet soaking with flowers during a deluxe spa pedicure" />
+          <div class="p-in">
+            <h3>Deluxe Pedicure</h3>
+            <div class="p-price">$43</div>
+            <p>Salt soak, sugar scrub, callus remover, moisture mask, hot towel wrap and a lotion massage.</p>
+          </div>
+        </article>
         <article class="promo">
           <img src="assets/promo-star-diamond.jpg" alt="Star Diamond Pedicure treatment kit" />
           <div class="p-in">
@@ -321,6 +337,22 @@
             <h3>Herbal Pedicure</h3>
             <div class="p-price">$63</div>
             <p>Organic revitalizing soak and exfoliator, hot stone, paraffin treatment and an organic butter massage.</p>
+          </div>
+        </article>
+        <article class="promo">
+          <img src="assets/promo-jelly.jpg" alt="Feet in a pink jelly pedicure soak with rose petals" />
+          <div class="p-in">
+            <h3>Jelly Pedicure</h3>
+            <div class="p-price">$73</div>
+            <p>A warm, relaxing jelly soak with sugar scrub, callus remover, moisture mask, hot stones and paraffin.</p>
+          </div>
+        </article>
+        <article class="promo">
+          <img src="assets/promo-ultimate.jpg" alt="Pink polished toes during a luxury pedicure" />
+          <div class="p-in">
+            <h3>Capri Ultimate Pedicure</h3>
+            <div class="p-price">$84</div>
+            <p>Dead Sea salt soak, premium mask, hot stones, paraffin, vitamin socks and a butter massage.</p>
           </div>
         </article>
         <article class="promo">
