@@ -122,6 +122,12 @@
   .hero-card p.tag{color:var(--ink-soft);font-size:18px;margin:10px auto 4px;max-width:52ch}
   .hero-meta{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 22px;margin:14px 0 22px;color:var(--ink);font-weight:500}
   .hero-meta .dot{color:var(--gold)}
+  .open-status{display:inline-flex;align-items:center;gap:9px;margin:16px auto 2px;padding:9px 20px;border-radius:999px;font-weight:700;font-size:17px;letter-spacing:.01em;border:1.5px solid}
+  .open-status .status-dot{width:11px;height:11px;border-radius:50%;flex:none}
+  .open-status.is-open{color:#1e6b27;background:#e7f5e8;border-color:#8fce97}
+  .open-status.is-open .status-dot{background:#2e9e3f;box-shadow:0 0 0 4px rgba(46,158,63,.18)}
+  .open-status.is-closed{color:#9c1f24;background:#fdecec;border-color:#eba3a6}
+  .open-status.is-closed .status-dot{background:#c62f36;box-shadow:0 0 0 4px rgba(198,47,54,.15)}
   .hero-actions{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
   @media (max-width:560px){ .hero-card{margin-top:-70px;padding:26px 20px} .hero-photo{height:46vh} }
 
@@ -296,6 +302,7 @@
       <img class="logo" src="assets/logo.webp" alt="Capri Nails logo" />
       <h1>Beautiful nails, <span class="gold">relaxing</span> spa care</h1>
       <p class="tag">Woodstock's cozy nail spa for spa pedicures, manicures, acrylic, SNS, Gel&nbsp;X and more — right here on Buckhead Crossing.</p>
+      <div><span id="open-status" class="open-status is-closed" role="status" aria-live="polite"><span class="status-dot" aria-hidden="true"></span><span id="open-status-text">Mon–Sat · 10 AM – 7 PM</span></span></div>
       <div class="hero-meta">
         <span>Mon–Sat · 10 AM – 7 PM</span><span class="dot">•</span>
         <span>Closed Sundays</span><span class="dot">•</span>
@@ -678,20 +685,40 @@
 </div>
 
 <script>
-  // Highlight today's hours state in the hero (informational only)
+  // Live open/closed status in salon time (America/New_York):
+  // Mon-Sat 10 AM-7 PM open, Sunday closed. Updates every minute.
   (function () {
-    var now = new Date();
-    var day = now.getDay(); // 0 = Sunday
-    var hour = now.getHours() + now.getMinutes() / 60;
-    var open = day !== 0 && hour >= 10 && hour < 19;
-    var meta = document.querySelector('.hero-meta');
-    if (meta) {
-      var badge = document.createElement('span');
-      badge.textContent = open ? 'Open now' : 'Currently closed';
-      badge.style.cssText = 'font-weight:600;color:' + (open ? '#2e7d32' : '#b3272d');
-      meta.appendChild(document.createTextNode(' '));
-      meta.appendChild(badge);
+    var badge = document.getElementById('open-status');
+    var text = document.getElementById('open-status-text');
+    if (!badge || !text) return;
+    var days = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
+    function update() {
+      var parts = {};
+      new Intl.DateTimeFormat('en-US', {
+        timeZone: 'America/New_York', weekday: 'short',
+        hour: 'numeric', minute: 'numeric', hour12: false
+      }).formatToParts(new Date()).forEach(function (p) { parts[p.type] = p.value; });
+      var day = days[parts.weekday];
+      var mins = (parseInt(parts.hour, 10) % 24) * 60 + parseInt(parts.minute, 10);
+      var open = day !== 0 && mins >= 600 && mins < 1140;
+      var msg;
+      if (open) {
+        msg = 'Open Now · Closes 7 PM';
+      } else if (day === 0) {
+        msg = 'Closed · Opens Monday 10 AM';
+      } else if (mins < 600) {
+        msg = 'Closed · Opens Today 10 AM';
+      } else if (day === 6) {
+        msg = 'Closed · Opens Monday 10 AM';
+      } else {
+        msg = 'Closed · Opens Tomorrow 10 AM';
+      }
+      text.textContent = msg;
+      badge.classList.toggle('is-open', open);
+      badge.classList.toggle('is-closed', !open);
     }
+    update();
+    setInterval(update, 60000);
   })();
 
   // Tap-to-call: the tel: links stay 100% native — no click handler,
