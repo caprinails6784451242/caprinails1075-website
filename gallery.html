@@ -618,7 +618,7 @@
     easter:{chars:['\u273f','\u2022'],colors:['#c98ad9','#f2b8d8','#a8cc7a'],n:26,label:'Easter music',song:'spring'},
     spring:{chars:['\u273f','\u2022'],colors:['#e8a8c8','#f7d8e8','#a8cc7a'],n:26,label:'Spring music',song:'spring'},
     memorial:{chars:['\u2605','\u2022'],colors:['#b3272d','#ffffff','#1d4e9e'],n:24,label:'Memorial Day music',song:'yankee'},
-    july4:{chars:['\u2605','\u2728'],colors:['#b3272d','#ffffff','#1d4e9e'],n:32,label:'4th of July music',song:'yankee'},
+    july4:{chars:['\u2605','\u2728'],colors:['#b22234','#ffffff','#3c3b6e'],n:32,label:'Independence Day music (Yankee Doodle)',song:'yankee'},
     labor:{chars:['\u2605','\u2022'],colors:['#b3272d','#ffffff','#1d4e9e'],n:22,label:'Labor Day music',song:'yankee'},
     fathers:{chars:['\u2605','\u2022'],colors:['#2e5a7b','#8ab4d6','#b98a1e'],n:18,label:"Father's Day music",song:'gentle'},
     summer:{chars:['\u2600','\u2022'],colors:['#f2b84b','#ffd98a','#4ac4c4'],n:22,label:'Summer music',song:'summer'},
@@ -629,6 +629,11 @@
   var cfg=fx[season]||fx.winter;
   var style=document.createElement('style');
   style.textContent=
+'.july4-flag{position:fixed;inset:-4% -2%;overflow:hidden;pointer-events:none;z-index:54;opacity:.09;transform-origin:50% 40%;animation:july4-wave 9s ease-in-out infinite alternate;background:repeating-linear-gradient(to bottom,#b22234 0 7.6923%,#ffffff 7.6923% 15.3846%)}'+
+   '.july4-flag::before{content:"★ ★ ★ ★ ★ ★\A  ★ ★ ★ ★ ★\A ★ ★ ★ ★ ★ ★\A  ★ ★ ★ ★ ★\A ★ ★ ★ ★ ★ ★\A  ★ ★ ★ ★ ★\A ★ ★ ★ ★ ★ ★\A  ★ ★ ★ ★ ★\A ★ ★ ★ ★ ★ ★";white-space:pre;position:absolute;left:0;top:0;width:42%;height:53.846%;box-sizing:border-box;padding:1.2vh 1.4vw;overflow:hidden;background:#3c3b6e;color:#fff;font-size:clamp(13px,2.2vw,30px);line-height:1.45;letter-spacing:.35em}'+
+   '@keyframes july4-wave{0%{transform:rotate(-.6deg) skewY(.45deg) scale(1.02)}100%{transform:rotate(.6deg) skewY(-.45deg) scale(1.045)}}'+
+   '@media(prefers-color-scheme:dark){.july4-flag{opacity:.13}}'+
+   '@media(prefers-reduced-motion:reduce){.july4-flag{animation:none}}'+
    '.season-fx{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:55}'+
    '.season-fx span{position:absolute;top:-4vh;opacity:0;animation:season-fall linear infinite;text-shadow:0 1px 6px rgba(0,0,0,.18)}'+
    '@keyframes season-fall{0%{transform:translate3d(0,-4vh,0) rotate(0deg);opacity:0}8%{opacity:.85}50%{transform:translate3d(var(--sway),52vh,0) rotate(160deg)}92%{opacity:.7}100%{transform:translate3d(calc(var(--sway)*-.6),106vh,0) rotate(320deg);opacity:0}}'+
@@ -638,6 +643,7 @@
    '.music-toggle:hover{filter:brightness(1.04)} .music-toggle:focus-visible{outline:3px solid var(--gold);outline-offset:2px}'+
    '@media(max-width:760px){.music-toggle{bottom:calc(78px + env(safe-area-inset-bottom));padding:8px 13px;font-size:13.5px}}';
   document.head.appendChild(style);
+  if(season==='july4'){var flag=document.createElement('div');flag.className='july4-flag';flag.setAttribute('aria-hidden','true');document.body.appendChild(flag);}
   if(!reduce){
     var layer=document.createElement('div');layer.className='season-fx';layer.setAttribute('aria-hidden','true');
     if(season==='newyear'){
