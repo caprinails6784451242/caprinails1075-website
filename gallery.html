@@ -611,7 +611,7 @@
   var fx={
     christmas:{chars:['\u2744','\u2745','\u2022'],colors:['#ffffff','#dff3ff','#ffe9a8'],n:36,label:'Christmas music',song:'jingle'},
     winter:{chars:['\u2744','\u2022'],colors:['#ffffff','#dff3ff'],n:30,label:'Winter music',song:'jingle'},
-    newyear:{chars:['\u2728','\u2022','\u2605'],colors:['#b98a1e','#e3b959','#fff3c4'],n:34,label:'New Year music',song:'auld'},
+    newyear:{chars:['\u2728','\u2022','\u2605'],colors:['#b98a1e','#e3b959','#fff3c4'],n:34,label:'Happy New Year music',song:'auld'},
     valentine:{chars:['\u2665','\u2764'],colors:['#e75480','#f7a8bc','#c21847'],n:24,label:"Valentine's music",song:'love'},
     mothers:{chars:['\u273f','\u2665'],colors:['#e88cae','#f7c8d8','#c98a2d'],n:24,label:"Mother's Day music",song:'love'},
     stpatrick:{chars:['\u2618','\u2022'],colors:['#2e9e4f','#7ac74f','#b98a1e'],n:26,label:"St. Patrick's music",song:'irish'},
@@ -632,13 +632,32 @@
    '.season-fx{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:55}'+
    '.season-fx span{position:absolute;top:-4vh;opacity:0;animation:season-fall linear infinite;text-shadow:0 1px 6px rgba(0,0,0,.18)}'+
    '@keyframes season-fall{0%{transform:translate3d(0,-4vh,0) rotate(0deg);opacity:0}8%{opacity:.85}50%{transform:translate3d(var(--sway),52vh,0) rotate(160deg)}92%{opacity:.7}100%{transform:translate3d(calc(var(--sway)*-.6),106vh,0) rotate(320deg);opacity:0}}'+
+   '.season-fx span.fw{top:auto;width:5px;height:5px;border-radius:50%;animation:season-fw ease-out infinite;box-shadow:0 0 8px 2px currentColor}'+
+   '@keyframes season-fw{0%{transform:translate3d(0,0,0) scale(.4);opacity:0}6%{opacity:.55}55%{opacity:.38}100%{transform:translate3d(var(--dx),calc(var(--dy) + 34px),0) scale(.15);opacity:0}}'+
    '.music-toggle{position:fixed;left:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:70;border:1px solid var(--gold);background:var(--surface);color:var(--red-deep);border-radius:999px;padding:9px 15px;font:600 14px Jost,system-ui,sans-serif;box-shadow:var(--shadow);cursor:pointer}'+
    '.music-toggle:hover{filter:brightness(1.04)} .music-toggle:focus-visible{outline:3px solid var(--gold);outline-offset:2px}'+
    '@media(max-width:760px){.music-toggle{bottom:calc(78px + env(safe-area-inset-bottom));padding:8px 13px;font-size:13.5px}}';
   document.head.appendChild(style);
   if(!reduce){
     var layer=document.createElement('div');layer.className='season-fx';layer.setAttribute('aria-hidden','true');
-    for(var i=0;i<cfg.n;i++){
+    if(season==='newyear'){
+      /* Faint fireworks bursting softly in the background, like the Christmas snowfall */
+      var fwColors=['#e3b959','#e2606a','#7aa8e8','#b79ae0','#f27ba0','#5ec97e'];
+      for(var b=0;b<7;b++){
+        var cx=8+Math.random()*84,cy=8+Math.random()*48,col=fwColors[b%fwColors.length],dur=3.4+Math.random()*1.4,del=-Math.random()*6;
+        for(var k=0;k<14;k++){
+          var a=(k/14)*Math.PI*2+Math.random()*.25,r=34+Math.random()*52;
+          var s=document.createElement('span');s.className='fw';
+          s.style.left=cx+'vw';s.style.top=cy+'vh';
+          s.style.color=col;s.style.background=col;
+          s.style.setProperty('--dx',(Math.cos(a)*r).toFixed(1)+'px');
+          s.style.setProperty('--dy',(Math.sin(a)*r).toFixed(1)+'px');
+          s.style.animationDuration=dur+'s';s.style.animationDelay=del+'s';
+          layer.appendChild(s);
+        }
+      }
+    }
+    for(var i=0;season!=='newyear'&&i<cfg.n;i++){
       var p=document.createElement('span');
       p.textContent=cfg.chars[i%cfg.chars.length];
       p.style.left=(Math.random()*100)+'vw';
@@ -654,7 +673,7 @@
   /* Melodies: [MIDI note, beats]. Jingle Bells / Auld Lang Syne / Yankee Doodle are public domain; others are original gentle lines. */
   var songs={
     jingle:{tempo:112,notes:[[64,1],[64,1],[64,2],[64,1],[64,1],[64,2],[64,1],[67,1],[60,1.5],[62,.5],[64,4],[65,1],[65,1],[65,1.5],[65,.5],[65,1],[64,1],[64,1],[64,.5],[64,.5],[64,1],[62,1],[62,1],[64,1],[62,2],[67,2]]},
-    auld:{tempo:84,notes:[[60,1],[65,1.5],[65,.5],[65,1],[69,1],[67,1.5],[65,.5],[67,1],[69,1],[65,2],[65,1],[69,1],[72,1.5],[74,.5],[72,1],[69,1],[67,1.5],[65,.5],[67,1],[64,1],[65,2],[65,2]]},
+    auld:{tempo:72,notes:[[60,1],[65,1.5],[65,.5],[65,1],[69,1],[67,1.5],[65,.5],[67,1],[69,1],[65,2],[65,1],[69,1],[72,1.5],[74,.5],[72,1],[69,1],[67,1.5],[65,.5],[67,1],[64,1],[65,2],[65,2]]},
     yankee:{tempo:104,notes:[[60,1],[60,1],[62,1],[64,1],[60,1],[64,1],[62,2],[60,1],[60,1],[62,1],[64,1],[60,2],[59,2],[60,1],[60,1],[62,1],[64,1],[65,1],[64,1],[62,1],[60,1],[59,1],[57,1],[59,1],[60,2],[60,2]]},
     love:{tempo:76,notes:[[69,1.5],[72,.5],[76,2],[74,1],[72,1],[69,2],[67,1],[69,1],[72,2],[71,1],[69,1],[67,3],[69,1.5],[72,.5],[76,2],[79,1],[76,1],[74,2],[72,1],[74,1],[72,3]]},
     irish:{tempo:112,notes:[[62,.5],[66,.5],[69,1],[66,.5],[69,.5],[71,1],[69,.5],[66,.5],[62,1],[64,1],[62,2],[62,.5],[66,.5],[69,1],[71,.5],[74,.5],[71,1],[69,.5],[66,.5],[64,1],[62,2]]},
