@@ -21,6 +21,58 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Jost:wght@400;500;600&display=swap" rel="stylesheet" />
+<script>
+/* Seasonal holiday theme — auto-switch by US calendar (America/New_York).
+   Preview any theme with ?season=christmas (newyear, valentine, stpatrick,
+   easter, mothers, memorial, fathers, july4, labor, halloween,
+   thanksgiving, christmas, spring, summer, autumn). Layout never changes:
+   only accent colors + a small greeting in the top hours bar. */
+(function(){
+  var forced=new URLSearchParams(location.search).get('season');
+  function easter(y){var a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*m+114)/31),da=((h+l-7*m+114)%31)+1;return new Date(Date.UTC(y,mo-1,da));}
+  function nth(y,mo,n,dow){var d=new Date(Date.UTC(y,mo,1));d.setUTCDate(1+((dow-d.getUTCDay()+7)%7)+(n-1)*7);return d;}
+  function last(y,mo,dow){var d=new Date(Date.UTC(y,mo+1,0));d.setUTCDate(d.getUTCDate()-((d.getUTCDay()-dow+7)%7));return d;}
+  function seasonFor(now){
+    var p={};new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',year:'numeric',month:'numeric',day:'numeric'}).formatToParts(now).forEach(function(x){p[x.type]=+x.value;});
+    var y=p.year,t=Date.UTC(y,p.month-1,p.day),D=864e5;
+    /* Traditional holidays start 15 days before; small holidays 7 days before; both end at end of holiday day.
+       Overlaps resolve to the holiday ending first, so each finishes before the next. */
+    var holidays=[];
+    [y-1,y,y+1].forEach(function(yy){
+      holidays.push(
+        ['newyear',Date.UTC(yy,0,1),15],
+        ['valentine',Date.UTC(yy,1,14),7],
+        ['stpatrick',Date.UTC(yy,2,17),7],
+        ['easter',easter(yy).getTime(),15],
+        ['mothers',nth(yy,4,2,0).getTime(),15],
+        ['memorial',last(yy,4,1).getTime(),15],
+        ['fathers',nth(yy,5,3,0).getTime(),7],
+        ['july4',Date.UTC(yy,6,4),15],
+        ['labor',nth(yy,8,1,1).getTime(),15],
+        ['halloween',Date.UTC(yy,9,31),15],
+        ['thanksgiving',nth(yy,10,4,4).getTime(),15],
+        ['christmas',Date.UTC(yy,11,25),15]
+      );
+    });
+    holidays.sort(function(a,b){return a[1]-b[1];});
+    for(var i=0;i<holidays.length;i++){
+      if(t>=holidays[i][1]-holidays[i][2]*D&&t<=holidays[i][1])return holidays[i][0];
+    }
+    if(p.month>=3&&p.month<=5)return'spring';
+    if(p.month>=6&&p.month<=8)return'summer';
+    if(p.month>=9&&p.month<=11)return'autumn';
+    return'winter';
+  }
+  var s=forced||seasonFor(new Date());
+  document.documentElement.setAttribute('data-season',s);
+  var greet={newyear:'\u2728 Happy New Year!',valentine:'\uD83D\uDC96 Happy Valentine\u2019s Day!',stpatrick:'\u2618\uFE0F Happy St. Patrick\u2019s Day!',easter:'\uD83D\uDC30 Happy Easter!',mothers:'\uD83D\uDC90 Happy Mother\u2019s Day!',memorial:'\uD83C\uDDFA\uD83C\uDDF8 Memorial Day',fathers:'\uD83D\uDC54 Happy Father\u2019s Day!',july4:'\uD83C\uDF86 Happy 4th of July!',labor:'\uD83C\uDF3B Happy Labor Day!',halloween:'\uD83C\uDF83 Happy Halloween!',thanksgiving:'\uD83E\uDD83 Happy Thanksgiving!',christmas:'\uD83C\uDF84 Merry Christmas!',spring:'\uD83C\uDF38 Spring Nails',summer:'\u2600\uFE0F Summer Nails',autumn:'\uD83C\uDF42 Autumn Nails',winter:'\u2744\uFE0F Winter Nails'};
+  document.addEventListener('DOMContentLoaded',function(){
+    var bar=document.querySelector('.hours-bar');if(!bar||!greet[s])return;
+    var el=document.createElement('span');el.className='season-greeting';el.textContent=greet[s];
+    bar.insertBefore(el,bar.firstChild);
+  });
+})();
+</script>
 <style>
   :root{
     --bg:#fdf7f3;
@@ -306,6 +358,34 @@
   .explore a{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:26px;text-decoration:none;color:var(--ink)}
   .explore h3{font-size:27px;margin-bottom:6px}.explore p{color:var(--ink-soft);margin:0}
   .explore span{color:var(--red);font-weight:600}
+
+  /* ===== Seasonal holiday themes (auto by US calendar; layout unchanged) ===== */
+  .season-greeting{display:inline-block;margin:0 14px 0 0;padding:2px 14px;border-radius:999px;background:var(--gold-soft);border:1px solid var(--gold);color:var(--red-deep);font-weight:700;white-space:nowrap}
+  html[data-season="christmas"]{--bg:#f4f8f2;--bg-soft:#e3efe0;--red:#b3272d;--red-deep:#8e1d23;--gold:#1e7a3c;--gold-soft:#d8ecd2;--pink:#e9b7bd;--line:#cfdfc8}
+  html[data-season="newyear"]{--bg:#f7f5ee;--bg-soft:#efe8d2;--red:#8a6d1c;--red-deep:#6d5514;--gold:#b98a1e;--gold-soft:#f3e3bb;--pink:#e8d9a8;--line:#e5d9b8}
+  html[data-season="valentine"]{--bg:#fdf2f5;--bg-soft:#fbe3ea;--red:#c21847;--red-deep:#9c1239;--gold:#d94f70;--gold-soft:#fbd3de;--pink:#f3a8bc;--line:#f2ccd6}
+  html[data-season="stpatrick"]{--bg:#f2f8f0;--bg-soft:#e0f0da;--red:#1e7a3c;--red-deep:#155c2c;--gold:#b98a1e;--gold-soft:#e6efc8;--pink:#a9d6a5;--line:#cbe3c2}
+  html[data-season="easter"],html[data-season="spring"]{--bg:#fdf6fb;--bg-soft:#f6e8f3;--red:#a04a8e;--red-deep:#7f3970;--gold:#7a9e43;--gold-soft:#e8f0d2;--pink:#efc3e2;--line:#ecd6e8}
+  html[data-season="mothers"]{--bg:#fdf3f6;--bg-soft:#fbe6ee;--red:#b83a6b;--red-deep:#932c54;--gold:#c98a2d;--gold-soft:#f7e3c8;--pink:#f2b8cc;--line:#f0d2de}
+  html[data-season="memorial"],html[data-season="july4"],html[data-season="labor"]{--bg:#f2f5fb;--bg-soft:#e2e9f6;--red:#b3272d;--red-deep:#8e1d23;--gold:#1d4e9e;--gold-soft:#d3e0f4;--pink:#b9cbe8;--line:#ccd9ee}
+  html[data-season="fathers"]{--bg:#f4f6f8;--bg-soft:#e6ebef;--red:#2e5a7b;--red-deep:#22465f;--gold:#8a6d3b;--gold-soft:#e9dfc9;--pink:#b7c9d6;--line:#d3dde4}
+  html[data-season="summer"]{--bg:#fff8ec;--bg-soft:#fdeecb;--red:#d96c1e;--red-deep:#b35412;--gold:#0e8a8a;--gold-soft:#cdeeed;--pink:#f6c98b;--line:#f2dfba}
+  html[data-season="halloween"]{--bg:#faf3ec;--bg-soft:#f3e2d3;--red:#c85a10;--red-deep:#9c450a;--gold:#5b3a8e;--gold-soft:#e4d8f5;--pink:#e8b98a;--line:#ecd3ba}
+  html[data-season="thanksgiving"],html[data-season="autumn"]{--bg:#fbf4e8;--bg-soft:#f4e4cb;--red:#a85a18;--red-deep:#85460f;--gold:#8e1d23;--gold-soft:#f0d9c2;--pink:#e0b184;--line:#ecd8ba}
+  html[data-season="winter"]{--bg:#f2f6fa;--bg-soft:#e2ecf4;--red:#2e6b9e;--red-deep:#215376;--gold:#7a9ec4;--gold-soft:#dbe8f4;--pink:#c3d9ec;--line:#cfdfec}
+  @media (prefers-color-scheme: dark){
+    html[data-season]{--bg:#1d1216;--bg-soft:#271820;--surface:#2b1a21;--ink:#f6e8e4;--ink-soft:#cdb2ac;--line:#453039}
+    html[data-season="christmas"]{--red:#e2606a;--red-deep:#e2606a;--gold:#5ec97e;--gold-soft:#1e3a26}
+    html[data-season="valentine"],html[data-season="mothers"]{--red:#f27ba0;--red-deep:#f27ba0;--gold:#e8a0b8;--gold-soft:#4a2432}
+    html[data-season="stpatrick"]{--red:#5ec97e;--red-deep:#5ec97e;--gold:#e3b959;--gold-soft:#243a1e}
+    html[data-season="halloween"]{--red:#f08a3c;--red-deep:#f08a3c;--gold:#b79ae0;--gold-soft:#36244a}
+    html[data-season="thanksgiving"],html[data-season="autumn"]{--red:#e89a4a;--red-deep:#e89a4a;--gold:#e2606a;--gold-soft:#4a2f17}
+    html[data-season="memorial"],html[data-season="july4"],html[data-season="labor"]{--red:#e2606a;--red-deep:#e2606a;--gold:#7aa8e8;--gold-soft:#1e2f4a}
+    html[data-season="easter"],html[data-season="spring"]{--red:#d98ac4;--red-deep:#d98ac4;--gold:#a8cc7a;--gold-soft:#2f3a1e}
+    html[data-season="summer"]{--red:#f09a4a;--red-deep:#f09a4a;--gold:#4ac4c4;--gold-soft:#173a3a}
+    html[data-season="winter"],html[data-season="fathers"]{--red:#7ab8e8;--red-deep:#7ab8e8;--gold:#a8c8e8;--gold-soft:#1e304a}
+    html[data-season="newyear"]{--red:#e3b959;--red-deep:#e3b959;--gold:#e3b959;--gold-soft:#4a3a17}
+  }
 </style>
 </head>
 <body>
@@ -471,6 +551,118 @@
       links[i].setAttribute('target', '_top');
     }
   })();
+</script>
+
+<!-- Seasonal effects + gentle holiday music (no autoplay; generated tones, public-domain/original melodies) -->
+<script>
+(function(){
+  var season=document.documentElement.getAttribute('data-season')||'winter';
+  var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var fx={
+    christmas:{chars:['\u2744','\u2745','\u2022'],colors:['#ffffff','#dff3ff','#ffe9a8'],n:36,label:'Christmas music',song:'jingle'},
+    winter:{chars:['\u2744','\u2022'],colors:['#ffffff','#dff3ff'],n:30,label:'Winter music',song:'jingle'},
+    newyear:{chars:['\u2728','\u2022','\u2605'],colors:['#b98a1e','#e3b959','#fff3c4'],n:34,label:'New Year music',song:'auld'},
+    valentine:{chars:['\u2665','\u2764'],colors:['#e75480','#f7a8bc','#c21847'],n:24,label:"Valentine's music",song:'love'},
+    mothers:{chars:['\u273f','\u2665'],colors:['#e88cae','#f7c8d8','#c98a2d'],n:24,label:"Mother's Day music",song:'love'},
+    stpatrick:{chars:['\u2618','\u2022'],colors:['#2e9e4f','#7ac74f','#b98a1e'],n:26,label:"St. Patrick's music",song:'irish'},
+    easter:{chars:['\u273f','\u2022'],colors:['#c98ad9','#f2b8d8','#a8cc7a'],n:26,label:'Easter music',song:'spring'},
+    spring:{chars:['\u273f','\u2022'],colors:['#e8a8c8','#f7d8e8','#a8cc7a'],n:26,label:'Spring music',song:'spring'},
+    memorial:{chars:['\u2605','\u2022'],colors:['#b3272d','#ffffff','#1d4e9e'],n:24,label:'Memorial Day music',song:'yankee'},
+    july4:{chars:['\u2605','\u2728'],colors:['#b3272d','#ffffff','#1d4e9e'],n:32,label:'4th of July music',song:'yankee'},
+    labor:{chars:['\u2605','\u2022'],colors:['#b3272d','#ffffff','#1d4e9e'],n:22,label:'Labor Day music',song:'yankee'},
+    fathers:{chars:['\u2605','\u2022'],colors:['#2e5a7b','#8ab4d6','#b98a1e'],n:18,label:"Father's Day music",song:'gentle'},
+    summer:{chars:['\u2600','\u2022'],colors:['#f2b84b','#ffd98a','#4ac4c4'],n:22,label:'Summer music',song:'summer'},
+    halloween:{chars:['\uD83C\uDF42','\u2022'],colors:['#e07b24','#8e5cc4','#f2b84b'],n:26,label:'Halloween music',song:'spooky'},
+    thanksgiving:{chars:['\uD83C\uDF42','\u2022'],colors:['#c46a1e','#a83a18','#e0a84b'],n:28,label:'Thanksgiving music',song:'autumn'},
+    autumn:{chars:['\uD83C\uDF42','\u2022'],colors:['#c46a1e','#a83a18','#e0a84b'],n:28,label:'Autumn music',song:'autumn'}
+  };
+  var cfg=fx[season]||fx.winter;
+  var style=document.createElement('style');
+  style.textContent=
+   '.season-fx{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:55}'+
+   '.season-fx span{position:absolute;top:-4vh;opacity:0;animation:season-fall linear infinite;text-shadow:0 1px 6px rgba(0,0,0,.18)}'+
+   '@keyframes season-fall{0%{transform:translate3d(0,-4vh,0) rotate(0deg);opacity:0}8%{opacity:.85}50%{transform:translate3d(var(--sway),52vh,0) rotate(160deg)}92%{opacity:.7}100%{transform:translate3d(calc(var(--sway)*-.6),106vh,0) rotate(320deg);opacity:0}}'+
+   '.music-toggle{position:fixed;left:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:70;border:1px solid var(--gold);background:var(--surface);color:var(--red-deep);border-radius:999px;padding:9px 15px;font:600 14px Jost,system-ui,sans-serif;box-shadow:var(--shadow);cursor:pointer}'+
+   '.music-toggle:hover{filter:brightness(1.04)} .music-toggle:focus-visible{outline:3px solid var(--gold);outline-offset:2px}'+
+   '@media(max-width:760px){.music-toggle{bottom:calc(78px + env(safe-area-inset-bottom));padding:8px 13px;font-size:13.5px}}';
+  document.head.appendChild(style);
+  if(!reduce){
+    var layer=document.createElement('div');layer.className='season-fx';layer.setAttribute('aria-hidden','true');
+    for(var i=0;i<cfg.n;i++){
+      var p=document.createElement('span');
+      p.textContent=cfg.chars[i%cfg.chars.length];
+      p.style.left=(Math.random()*100)+'vw';
+      p.style.color=cfg.colors[i%cfg.colors.length];
+      p.style.fontSize=(season==='christmas'||season==='winter'?10+Math.random()*13:12+Math.random()*14)+'px';
+      p.style.animationDuration=(9+Math.random()*9)+'s';
+      p.style.animationDelay=(-Math.random()*16)+'s';
+      p.style.setProperty('--sway',((Math.random()*70)-35)+'px');
+      layer.appendChild(p);
+    }
+    document.body.appendChild(layer);
+  }
+  /* Melodies: [MIDI note, beats]. Jingle Bells / Auld Lang Syne / Yankee Doodle are public domain; others are original gentle lines. */
+  var songs={
+    jingle:{tempo:112,notes:[[64,1],[64,1],[64,2],[64,1],[64,1],[64,2],[64,1],[67,1],[60,1.5],[62,.5],[64,4],[65,1],[65,1],[65,1.5],[65,.5],[65,1],[64,1],[64,1],[64,.5],[64,.5],[64,1],[62,1],[62,1],[64,1],[62,2],[67,2]]},
+    auld:{tempo:84,notes:[[60,1],[65,1.5],[65,.5],[65,1],[69,1],[67,1.5],[65,.5],[67,1],[69,1],[65,2],[65,1],[69,1],[72,1.5],[74,.5],[72,1],[69,1],[67,1.5],[65,.5],[67,1],[64,1],[65,2],[65,2]]},
+    yankee:{tempo:104,notes:[[60,1],[60,1],[62,1],[64,1],[60,1],[64,1],[62,2],[60,1],[60,1],[62,1],[64,1],[60,2],[59,2],[60,1],[60,1],[62,1],[64,1],[65,1],[64,1],[62,1],[60,1],[59,1],[57,1],[59,1],[60,2],[60,2]]},
+    love:{tempo:76,notes:[[69,1.5],[72,.5],[76,2],[74,1],[72,1],[69,2],[67,1],[69,1],[72,2],[71,1],[69,1],[67,3],[69,1.5],[72,.5],[76,2],[79,1],[76,1],[74,2],[72,1],[74,1],[72,3]]},
+    irish:{tempo:112,notes:[[62,.5],[66,.5],[69,1],[66,.5],[69,.5],[71,1],[69,.5],[66,.5],[62,1],[64,1],[62,2],[62,.5],[66,.5],[69,1],[71,.5],[74,.5],[71,1],[69,.5],[66,.5],[64,1],[62,2]]},
+    spring:{tempo:88,notes:[[72,1],[76,1],[79,1],[76,1],[77,1],[76,1],[74,2],[72,1],[74,1],[76,1],[74,1],[72,3],[69,1],[72,1],[76,1],[74,1],[72,2],[71,1],[72,3]]},
+    gentle:{tempo:80,notes:[[60,1],[64,1],[67,2],[69,1],[67,1],[64,2],[65,1],[64,1],[62,1],[64,1],[60,3],[62,1],[64,1],[67,1],[69,1],[67,2],[64,1],[62,1],[60,3]]},
+    summer:{tempo:96,notes:[[67,1],[72,1],[76,1],[72,1],[74,1],[72,1],[69,2],[67,1],[69,1],[72,1],[74,1],[76,3],[74,1],[72,1],[69,1],[67,1],[69,2],[67,2]]},
+    spooky:{tempo:76,notes:[[69,1.5],[68,.5],[69,2],[65,1],[64,1],[62,3],[69,1.5],[68,.5],[69,2],[72,1],[71,1],[69,3],[65,1],[64,1],[62,1],[61,1],[62,3]]},
+    autumn:{tempo:84,notes:[[64,1],[67,1],[69,2],[67,1],[64,1],[62,2],[64,1],[62,1],[60,1],[62,1],[64,3],[64,1],[67,1],[72,2],[69,1],[67,1],[64,2],[62,1],[64,3]]}
+  };
+  var btn=document.createElement('button');
+  btn.type='button';btn.className='music-toggle';btn.setAttribute('aria-pressed','false');
+  btn.setAttribute('aria-label','Play '+cfg.label);
+  btn.textContent='\u266A Music';
+  document.body.appendChild(btn);
+  var ctx=null,master=null,timer=null,playing=false,nextTime=0,idx=0;
+  function tone(midi,when,dur,vol){
+    var f=440*Math.pow(2,(midi-69)/12);
+    [[f,vol],[f*2,vol*.28],[f*3,vol*.08]].forEach(function(part){
+      var o=ctx.createOscillator(),g=ctx.createGain();
+      o.type='sine';o.frequency.value=part[0];
+      g.gain.setValueAtTime(0,when);
+      g.gain.linearRampToValueAtTime(part[1],when+.015);
+      g.gain.exponentialRampToValueAtTime(.0001,when+Math.max(dur,.7));
+      o.connect(g);g.connect(master);o.start(when);o.stop(when+Math.max(dur,.7)+.05);
+    });
+  }
+  function schedule(){
+    var song=songs[cfg.song],beat=60/song.tempo;
+    while(nextTime<ctx.currentTime+1.2){
+      var n=song.notes[idx%song.notes.length];
+      tone(n[0],nextTime,n[1]*beat,.16);
+      if(idx%4===0)tone(n[0]-24,nextTime,beat*2,.035);
+      nextTime+=n[1]*beat;idx++;
+      if(idx%song.notes.length===0)nextTime+=beat*2;
+    }
+  }
+  function stop(){
+    playing=false;if(timer)clearInterval(timer);timer=null;
+    if(master&&ctx)master.gain.linearRampToValueAtTime(0,ctx.currentTime+.25);
+    btn.textContent='\u266A Music';btn.setAttribute('aria-pressed','false');
+    btn.setAttribute('aria-label','Play '+cfg.label);
+  }
+  btn.addEventListener('click',function(){
+    if(playing){stop();return;}
+    if(!ctx){
+      var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+      ctx=new AC();master=ctx.createGain();master.gain.value=0;master.connect(ctx.destination);
+    }
+    ctx.resume();
+    master.gain.cancelScheduledValues(ctx.currentTime);
+    master.gain.linearRampToValueAtTime(.55,ctx.currentTime+.4);
+    idx=0;nextTime=ctx.currentTime+.08;playing=true;schedule();
+    timer=setInterval(schedule,300);
+    btn.textContent='\u266A Stop';btn.setAttribute('aria-pressed','true');
+    btn.setAttribute('aria-label','Stop '+cfg.label);
+  });
+  document.addEventListener('visibilitychange',function(){if(document.hidden&&playing)stop();});
+})();
 </script>
 </body>
 </html>
