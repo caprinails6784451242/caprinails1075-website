@@ -403,6 +403,9 @@
   .holiday-voucher p{margin:0 auto 14px;max-width:680px;color:var(--ink-soft)}
   .voucher-amount{font-family:'Cormorant Garamond',serif;font-size:54px;line-height:1;font-weight:700;color:var(--red)}
   .voucher-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:18px}
+  .voucher-offers{display:flex;flex-wrap:wrap;justify-content:center;gap:18px 44px;margin:6px 0 4px}
+  .voucher-offer{min-width:180px}
+  .voucher-offer p{margin:6px auto 0}
 </style>
 </head>
 <body>
@@ -472,9 +475,17 @@
 
   <section class="holiday-voucher" id="holiday-voucher" aria-labelledby="voucher-title">
     <h2 id="voucher-title">Holiday Voucher</h2>
-    <p id="voucher-copy">Celebrating a birthday this holiday season? Enjoy our birthday treat at Capri Nails.</p>
-    <div class="voucher-amount">$5 OFF</div>
-    <p><strong>Birthday Discount</strong> — $5 off on your birthday.</p>
+    <p id="voucher-copy">Celebrating this holiday season? Enjoy our holiday treats at Capri Nails.</p>
+    <div class="voucher-offers">
+      <div class="voucher-offer">
+        <div class="voucher-amount">$5 OFF</div>
+        <p><strong>Birthday Discount</strong> — $5 off on your birthday.</p>
+      </div>
+      <div class="voucher-offer">
+        <div class="voucher-amount">10% OFF</div>
+        <p><strong>New Customer Discount</strong> — 10% off for new customers.</p>
+      </div>
+    </div>
     <div class="voucher-actions">
       <a class="btn btn-gold" href="https://dikidi.net/1980985" target="_blank" rel="noopener">Book Online</a>
       <a class="btn btn-call" href="tel:+16784451242">Call (678) 445-1242</a>
