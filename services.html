@@ -386,6 +386,23 @@
     html[data-season="winter"],html[data-season="fathers"]{--red:#7ab8e8;--red-deep:#7ab8e8;--gold:#a8c8e8;--gold-soft:#1e304a}
     html[data-season="newyear"]{--red:#e3b959;--red-deep:#e3b959;--gold:#e3b959;--gold-soft:#4a3a17}
   }
+
+  /* Holiday nail color suggestions */
+  .nail-colors{margin-top:34px;padding:28px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);text-align:center}
+  .nail-colors h2{margin:0 0 8px;color:var(--red-deep)}
+  .nail-colors p{margin:0 auto 20px;max-width:680px;color:var(--ink-soft)}
+  .nail-swatches{display:flex;flex-wrap:wrap;justify-content:center;gap:18px}
+  .nail-swatch{width:112px}
+  .nail-swatch i{display:block;width:58px;height:82px;margin:0 auto 9px;border-radius:50% 50% 46% 46%/62% 62% 38% 38%;border:2px solid rgba(255,255,255,.85);box-shadow:inset -9px -8px 14px rgba(0,0,0,.18),inset 8px 8px 12px rgba(255,255,255,.38),0 7px 16px rgba(90,40,40,.18)}
+  .nail-swatch b{display:block;color:var(--ink);font-size:15px;line-height:1.25}
+  .nail-swatch span{display:block;color:var(--ink-soft);font-size:13px;line-height:1.3;margin-top:3px}
+
+  /* Holiday voucher */
+  .holiday-voucher{margin-top:34px;padding:30px 24px;text-align:center;background:var(--bg-soft);border:2px dashed var(--gold);border-radius:var(--radius);box-shadow:var(--shadow)}
+  .holiday-voucher h2{margin:0 0 8px;color:var(--red-deep)}
+  .holiday-voucher p{margin:0 auto 14px;max-width:680px;color:var(--ink-soft)}
+  .voucher-amount{font-family:'Cormorant Garamond',serif;font-size:54px;line-height:1;font-weight:700;color:var(--red)}
+  .voucher-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:18px}
 </style>
 </head>
 <body>
@@ -628,6 +645,23 @@
     </div>
   </section>
 
+
+  <section class="nail-colors" id="holiday-nail-colors" aria-labelledby="nail-colors-title">
+    <h2 id="nail-colors-title">Holiday Nail Color Ideas</h2>
+    <p id="nail-colors-copy">Festive colors to inspire your next manicure or pedicure at Capri Nails.</p>
+    <div class="nail-swatches" id="nail-swatches"></div>
+  </section>
+
+  <section class="holiday-voucher" id="holiday-voucher" aria-labelledby="voucher-title">
+    <h2 id="voucher-title">Holiday Voucher</h2>
+    <p id="voucher-copy">Celebrating a birthday this holiday season? Enjoy our birthday treat at Capri Nails.</p>
+    <div class="voucher-amount">$5 OFF</div>
+    <p><strong>Birthday Discount</strong> — $5 off on your birthday.</p>
+    <div class="voucher-actions">
+      <a class="btn btn-gold" href="https://dikidi.net/1980985" target="_blank" rel="noopener">Book Online</a>
+      <a class="btn btn-call" href="tel:+16784451242">Call (678) 445-1242</a>
+    </div>
+  </section>
 </main>
 
 <footer>
@@ -844,6 +878,56 @@
     btn.setAttribute('aria-label','Stop '+cfg.label);
   });
   document.addEventListener('visibilitychange',function(){if(document.hidden&&playing)stop();});
+})();
+</script>
+
+<script>
+/* Holiday nail colors — changes with the seasonal theme; normal seasonal colors return after each holiday. */
+(function(){
+  var ideas={
+    christmas:['Christmas Nail Colors','Classic reds, evergreen, gold and snowy sparkle for the holidays.',[['#b3272d','Classic Red','Glossy holiday red'],['#14532d','Evergreen','Deep Christmas green'],['#c9a227','Champagne Gold','Metallic sparkle'],['#f7f3e8','Snow White','French tips & snowflakes'],['#7f1d2d','Burgundy','Rich winter wine']]],
+    newyear:['New Year Nail Colors','Shimmering party colors to welcome the New Year.',[['#111827','Midnight Black','Sleek evening shine'],['#c9a227','Gold Glitter','Celebration sparkle'],['#c0c7ce','Silver Chrome','Mirror finish'],['#f7f3e8','Pearl White','Soft shimmer'],['#5b21b6','Royal Purple','Bold party color']]],
+    valentine:['Valentine Nail Colors','Romantic pinks and reds for Valentine’s Day.',[['#c21847','Love Red','Classic romantic red'],['#f472b6','Blush Pink','Soft and sweet'],['#fbcfe8','Petal Pink','Light pastel'],['#fff1f2','Milky White','Hearts & French tips'],['#881337','Deep Rose','Elegant wine pink']]],
+    stpatrick:['St. Patrick’s Nail Colors','Lucky greens with a touch of gold.',[['#15803d','Lucky Green','Bright festive green'],['#14532d','Emerald','Deep jewel tone'],['#86efac','Mint Green','Fresh pastel'],['#c9a227','Pot of Gold','Gold accents'],['#f7f3e8','Cream White','Clean contrast']]],
+    easter:['Easter Nail Colors','Soft pastel colors for spring celebrations.',[['#f9a8d4','Bunny Pink','Sweet pastel'],['#c4b5fd','Lavender','Soft purple'],['#93c5fd','Sky Blue','Fresh spring blue'],['#fde68a','Butter Yellow','Sunny pastel'],['#bbf7d0','Mint','Light spring green']]],
+    mothers:['Mother’s Day Nail Colors','Gentle floral shades to celebrate Mom.',[['#ec4899','Rose Pink','Fresh flower pink'],['#fbcfe8','Blush','Soft and elegant'],['#c4b5fd','Lavender','Calm pastel'],['#fff7ed','Pearl Cream','Timeless neutral'],['#be185d','Berry Rose','Rich floral tone']]],
+    memorial:['Memorial Day Nail Colors','Fresh red, white and blue for the start of summer.',[['#b91c1c','Patriotic Red','Classic summer red'],['#1d4ed8','Navy Blue','Deep blue shine'],['#ffffff','Crisp White','Clean French tips'],['#93c5fd','Sky Blue','Light summer blue'],['#fda4af','Soft Coral Pink','Warm seasonal glow']]],
+    fathers:['Father’s Day Nail Colors','Calm, polished shades for a Father’s Day treat.',[['#1e3a5f','Navy','Strong and classic'],['#64748b','Slate Gray','Modern neutral'],['#93c5fd','Sky Blue','Light and fresh'],['#d6c7ae','Sand Beige','Natural finish'],['#14532d','Forest Green','Deep earthy tone']]],
+    july4:['4th of July Nail Colors','Bright red, white and blue for Independence Day.',[['#dc2626','Firecracker Red','Bold holiday red'],['#1d4ed8','Liberty Blue','Bright patriotic blue'],['#ffffff','Star White','Stars & French tips'],['#c9a227','Gold Sparkle','Firework shimmer'],['#fda4af','Coral Pink','Summer accent']]],
+    labor:['Labor Day Nail Colors','Late-summer shades for the long weekend.',[['#dc2626','Classic Red','End-of-summer red'],['#1e40af','Deep Blue','Polished navy'],['#ffffff','White','Fresh and clean'],['#fb923c','Sunset Orange','Warm summer glow'],['#f9a8d4','Soft Pink','Light seasonal pink']]],
+    halloween:['Halloween Nail Colors','Spooky orange, purple and black nail ideas.',[['#ea580c','Pumpkin Orange','Classic Halloween'],['#111827','Midnight Black','Spooky gloss'],['#6d28d9','Witch Purple','Deep magical purple'],['#84cc16','Slime Green','Fun neon accent'],['#f7f3e8','Ghost White','Ghosts & webs']]],
+    thanksgiving:['Thanksgiving Nail Colors','Warm autumn colors for Thanksgiving.',[['#9a3412','Burnt Orange','Warm fall tone'],['#7f1d1d','Cranberry','Deep holiday red'],['#b45309','Golden Brown','Toasted caramel'],['#365314','Olive Green','Earthy autumn'],['#f5e6cc','Cream','Soft neutral']]],
+    spring:['Spring Nail Colors','Fresh pastel colors for spring.',[['#f9a8d4','Blossom Pink','Soft floral'],['#c4b5fd','Lavender','Light purple'],['#93c5fd','Sky Blue','Fresh blue'],['#bbf7d0','Mint','Cool pastel'],['#fde68a','Butter Yellow','Sunny accent']]],
+    summer:['Summer Nail Colors','Bright, sunny colors for summer.',[['#fb7185','Coral Pink','Beach-ready'],['#06b6d4','Ocean Blue','Cool summer blue'],['#facc15','Sunny Yellow','Bright and cheerful'],['#fb923c','Tangerine','Warm orange'],['#ffffff','White','Crisp summer finish']]],
+    autumn:['Autumn Nail Colors','Warm, cozy colors for fall.',[['#9a3412','Burnt Orange','Fall favorite'],['#7f1d1d','Burgundy','Rich wine'],['#b45309','Caramel','Warm golden brown'],['#365314','Olive','Earthy green'],['#e7d8c9','Taupe','Soft neutral']]],
+    winter:['Winter Nail Colors','Cool, elegant colors for winter.',[['#1e40af','Deep Blue','Winter night'],['#93c5fd','Ice Blue','Frosty pastel'],['#e5e7eb','Silver','Metallic shine'],['#f8fafc','Snow White','Clean winter white'],['#7f1d2d','Burgundy','Warm contrast']]]
+  };
+  function render(){
+    var s=document.documentElement.getAttribute('data-season')||'winter';
+    var d=ideas[s]||ideas.winter;
+    var title=document.getElementById('nail-colors-title');
+    var copy=document.getElementById('nail-colors-copy');
+    var box=document.getElementById('nail-swatches');
+    if(!title||!copy||!box)return;
+    title.textContent=d[0];copy.textContent=d[1];box.innerHTML='';
+    d[2].forEach(function(c){
+      var item=document.createElement('div');item.className='nail-swatch';
+      var nail=document.createElement('i');nail.style.background='linear-gradient(145deg,'+c[0]+','+c[0]+')';nail.setAttribute('aria-hidden','true');
+      var name=document.createElement('b');name.textContent=c[1];
+      var note=document.createElement('span');note.textContent=c[2];
+      item.appendChild(nail);item.appendChild(name);item.appendChild(note);box.appendChild(item);
+    });
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',render);else render();
+})();
+</script>
+
+<script>
+(function(){
+ var names={christmas:'Christmas Voucher',newyear:'New Year Voucher',valentine:"Valentine's Voucher",stpatrick:"St. Patrick's Voucher",easter:'Easter Voucher',mothers:"Mother's Day Voucher",memorial:'Memorial Day Voucher',fathers:"Father's Day Voucher",july4:'July 4 Voucher',labor:'Labor Day Voucher',halloween:'Halloween Voucher',thanksgiving:'Thanksgiving Voucher'};
+ var s=document.documentElement.getAttribute('data-season');
+ var t=document.getElementById('voucher-title');
+ if(t&&names[s])t.textContent=names[s];
 })();
 </script>
 </body>
