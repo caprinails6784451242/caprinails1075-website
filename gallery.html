@@ -76,6 +76,15 @@
   .hours-bar{background:var(--bg-soft);border-bottom:1px solid var(--line);text-align:center;padding:8px 16px;font-size:15.5px;font-weight:500;color:var(--ink);line-height:1.4}
   .hours-bar .dot{color:var(--gold);margin:0 10px}
   .hours-bar .open-status{margin:0 0 0 16px;padding:3px 16px;font-size:14.5px;vertical-align:middle}
+  /* multi-color segments so each part is easy to tell apart */
+  .hours-bar .hb-hours{color:#0f6b4f;font-weight:700}
+  .hours-bar .hb-closed-sun{color:#7c2d8e;font-weight:700}
+  .hours-bar .hb-walkins{color:#b45309;font-weight:700}
+  @media (prefers-color-scheme: dark){
+    .hours-bar .hb-hours{color:#5ee0b8}
+    .hours-bar .hb-closed-sun{color:#e0aaff}
+    .hours-bar .hb-walkins{color:#ffb86b}
+  }
   @media (max-width:760px){
     .hours-bar{font-size:14px;padding:7px 10px}
     .hours-bar .dot{margin:0 6px}
@@ -135,9 +144,14 @@
   .hero-meta .dot{color:var(--gold)}
   .open-status{display:inline-flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:9px;max-width:100%;margin:16px auto 2px;padding:9px 20px;border-radius:999px;font-weight:700;font-size:clamp(15px,2.6vw,17px);line-height:1.35;text-align:center;letter-spacing:.01em;border:1.5px solid}
   .open-status .status-dot{width:11px;height:11px;border-radius:50%;flex:none}
-  .open-status.is-open{color:#0057d9;background:#e6f0ff;border-color:#7fb0ff}
+  .open-status.is-open,.open-status.is-closed{color:#3d2226;background:#fff8ec;border-color:#d9b45b}
+  .open-status .st-date{color:#6d28a8}
+  .open-status .st-time{color:#be185d}
+  .open-status .st-detail{color:#9a3412}
+  .open-status .st-sep{color:#b98a1e}
+  .open-status.is-open .st-state{color:#0057d9}
   .open-status.is-open .status-dot{background:#007bff;box-shadow:0 0 0 4px rgba(0,123,255,.20)}
-  .open-status.is-closed{color:#d90000;background:#ffe5e5;border-color:#ff8a8a}
+  .open-status.is-closed .st-state{color:#d90000}
   .open-status.is-closed .status-dot{background:#ff1a1a;box-shadow:0 0 0 4px rgba(255,26,26,.20)}
   .hero-actions{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
   @media (max-width:560px){ .hero-card{margin-top:-70px;padding:26px 20px} .hero-photo{height:46vh} }
@@ -297,7 +311,7 @@
 <body>
 
 <div class="hours-bar">
-  <span>Mon–Sat · 10 AM – 7 PM</span><span class="dot">•</span><span>Closed Sundays</span><span class="dot">•</span><span>Walk-ins welcome</span><span id="open-status" class="open-status is-closed" role="status" aria-live="polite"><span class="status-dot" aria-hidden="true"></span><span id="open-status-text">Mon–Sat · 10 AM – 7 PM</span></span>
+  <span class="hb-hours">Mon–Sat · 10 AM – 7 PM</span><span class="dot">•</span><span class="hb-closed-sun">Closed Sundays</span><span class="dot">•</span><span class="hb-walkins">Walk-ins welcome</span><span id="open-status" class="open-status is-closed" role="status" aria-live="polite"><span class="status-dot" aria-hidden="true"></span><span id="open-status-text">Mon–Sat · 10 AM – 7 PM</span></span>
 </div>
 
 <header class="topbar">
@@ -408,19 +422,32 @@
         hour: 'numeric', minute: '2-digit', hour12: true,
         timeZoneName: 'short'
       }).format(now);
-      var msg;
+      var state, detail;
       if (open) {
-        msg = 'Open Now · Closes 7 PM';
+        state = 'Open Now'; detail = 'Closes 7 PM';
       } else if (day === 0) {
-        msg = 'Closed · Opens Monday 10 AM';
+        state = 'Closed'; detail = 'Opens Monday 10 AM';
       } else if (mins < 600) {
-        msg = 'Closed · Opens Today 10 AM';
+        state = 'Closed'; detail = 'Opens Today 10 AM';
       } else if (day === 6) {
-        msg = 'Closed · Opens Monday 10 AM';
+        state = 'Closed'; detail = 'Opens Monday 10 AM';
       } else {
-        msg = 'Closed · Opens Tomorrow 10 AM';
+        state = 'Closed'; detail = 'Opens Tomorrow 10 AM';
       }
-      text.textContent = dateLine + ' · ' + timeLine + ' · ' + msg;
+      // Colored segments: date purple, time deep pink, detail burnt orange;
+      // only "Open Now" is blue and only "Closed" is red.
+      function seg(cls, txt) {
+        var s = document.createElement('span');
+        s.className = cls; s.textContent = txt; return s;
+      }
+      text.textContent = '';
+      text.appendChild(seg('st-date', dateLine));
+      text.appendChild(seg('st-sep', ' \u00b7 '));
+      text.appendChild(seg('st-time', timeLine));
+      text.appendChild(seg('st-sep', ' \u00b7 '));
+      text.appendChild(seg('st-state', state));
+      text.appendChild(seg('st-sep', ' \u00b7 '));
+      text.appendChild(seg('st-detail', detail));
       badge.classList.toggle('is-open', open);
       badge.classList.toggle('is-closed', !open);
     }
