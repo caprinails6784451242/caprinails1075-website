@@ -522,7 +522,7 @@
 
       <div class="mini-game-wrap">
         <button class="mini-game-btn" id="mini-game-open" type="button" aria-expanded="false" aria-controls="snow-game">❄️ Mini Game — Catch the Snow! 🧺</button>
-        <p class="mini-game-hint">Move the basket, catch the falling snow, and score points. It gets faster and faster — but dodge the big ice rocks, they tear the basket!</p>
+        <p class="mini-game-hint">Move the basket, catch the falling snow, and score points. It gets faster and faster — but dodge the big ice rocks — each hit costs 1 life, 3 hits and the basket tears!</p>
       </div>
       <p class="xmas-foot">1075 Buckhead Crossing, Suite 120, Woodstock, GA 30189 · <a href="tel:+16784451242">(678) 445-1242</a><br />Mon–Sat 10 AM–7 PM · Closed Sundays · Walk-ins welcome</p>
     </div>
@@ -535,11 +535,11 @@
       <div class="snow-game-head">
         <div>
           <h2 id="snow-game-title">❄️ Catch the Snow</h2>
-          <p>Golden snowflakes are worth 30 points! ⚠️ A big ice rock tears the basket — Game Over!</p>
+          <p>Golden snowflakes are worth 30 points! ⚠️ Avoid rocks — a big ice rock hit costs 1 life; 3 hits = Game Over!</p>
         </div>
         <div class="snow-stats" aria-label="Game score">
           <div class="snow-stat"><small>Score</small><b id="snow-score">0</b></div>
-          <div class="snow-stat"><small>Danger</small><b id="snow-danger">🪨 Avoid rocks!</b></div>
+          <div class="snow-stat"><small>Lives</small><b id="snow-lives">❤️❤️❤️</b></div>
           <div class="snow-stat"><small>Speed</small><b id="snow-speed">×1.0</b></div>
           <div class="snow-stat"><small>Best</small><b id="snow-best">0</b></div>
         </div>
@@ -553,7 +553,7 @@
         <button id="snow-close" class="secondary" type="button">✕ Close Game</button>
         <p class="snow-status" id="snow-status" role="status" aria-live="polite">Catch the snow in the basket!</p>
       </div>
-      <p class="snow-how">🖱️ Move your mouse &nbsp;·&nbsp; 👆 Slide your finger &nbsp;·&nbsp; ⌨️ Use ← → arrow keys &nbsp;·&nbsp; ❄️ +10 points &nbsp;·&nbsp; ✨ Golden flake +30 &nbsp;·&nbsp; 🪨 Big ice rock = torn basket, Game Over!</p>
+      <p class="snow-how">🖱️ Move your mouse &nbsp;·&nbsp; 👆 Slide your finger &nbsp;·&nbsp; ⌨️ Use ← → arrow keys &nbsp;·&nbsp; ❄️ +10 points &nbsp;·&nbsp; ✨ Golden flake +30 &nbsp;·&nbsp; 🪨 Avoid rocks: big ice rock hit = −1 life ❤️ · 3 hits = torn basket, Game Over!</p>
     </div>
   </section>
 
@@ -959,8 +959,8 @@
 /* Christmas Mini Game — Catch the Snow.
    Click "Mini Game": the basket appears, snow falls faster and faster,
    and every flake caught in the basket scores points. Missing a flake
-   costs nothing; a big ice rock hitting the basket tears a hole in it
-   and ends the game instantly. */
+   costs nothing; a big ice rock hitting the basket costs 1 of 3 lives,
+   and losing all 3 lives tears a hole in the basket — Game Over. */
 (function(){
   var openBtn=document.getElementById('mini-game-open');
   var panel=document.getElementById('snow-game');
@@ -970,6 +970,7 @@
   var scoreEl=document.getElementById('snow-score');
   var speedEl=document.getElementById('snow-speed');
   var bestEl=document.getElementById('snow-best');
+  var livesEl=document.getElementById('snow-lives');
   var statusEl=document.getElementById('snow-status');
   var startBtn=document.getElementById('snow-start');
   var pauseBtn=document.getElementById('snow-pause');
@@ -978,6 +979,7 @@
   var W=960,H=440,dpr=1;
   var running=false,paused=false,over=false,raf=null,lastTs=0;
   var score=0,elapsed=0,spawnTimer=0,rockTimer=5,shake=0,torn=false;
+  var lives=3,invuln=0,hitFlash=0;
   var flakes=[],sparks=[],stars=[];
   var basket={x:480,w:132,h:58,targetX:480};
   var keys={left:false,right:false};
@@ -1002,6 +1004,7 @@
     scoreEl.textContent=score;
     speedEl.textContent='\u00D7'+speedMul().toFixed(1);
     bestEl.textContent=best;
+    if(livesEl)livesEl.textContent='\u2764\uFE0F'.repeat(Math.max(0,lives))+'\uD83D\uDDA4'.repeat(Math.max(0,3-lives));
   }
   function spawn(){
     var gold=Math.random()<.10;
@@ -1113,6 +1116,22 @@
     ctx.beginPath();ctx.moveTo(0,0);ctx.quadraticCurveTo(26,-16,30,0);ctx.quadraticCurveTo(26,16,0,0);ctx.fill();
     ctx.beginPath();ctx.arc(0,0,7,0,6.29);ctx.fillStyle='#8e1d23';ctx.fill();
     ctx.restore();
+    if(hitFlash>0&&!torn){
+      /* tear flash on a rock hit — basket survives while lives remain */
+      ctx.save();ctx.translate(x+w*.14,y+h*.62);
+      ctx.globalAlpha=Math.min(.85,hitFlash*2.2);
+      ctx.beginPath();
+      var fpts=[[-26,-6],[-12,-15],[2,-8],[14,-16],[27,-4],[18,7],[26,16],[8,13],[-4,20],[-16,10],[-28,14],[-20,2]];
+      fpts.forEach(function(pt,i){if(i===0)ctx.moveTo(pt[0],pt[1]);else ctx.lineTo(pt[0],pt[1]);});
+      ctx.closePath();ctx.fillStyle='#ff3b30';ctx.fill();
+      ctx.restore();ctx.globalAlpha=1;
+    }
+    if(invuln>0&&!torn){
+      /* brief invulnerability blink after a hit */
+      ctx.save();ctx.globalAlpha=.35+.3*Math.sin(performance.now()/55);
+      ctx.beginPath();ctx.ellipse(x,y+h*.45,w*.58,h*.72,0,0,6.29);
+      ctx.strokeStyle='#ffe9a8';ctx.lineWidth=4;ctx.stroke();ctx.restore();
+    }
     if(torn){
       /* jagged hole torn by the ice rock, snow spilling out */
       ctx.save();ctx.translate(x+w*.14,y+h*.62);
@@ -1182,7 +1201,7 @@
       ctx.font='800 44px Jost,system-ui,sans-serif';
       ctx.fillText('\uD83C\uDF84 Game Over!',W/2,H/2-46);
       ctx.fillStyle='#fff';ctx.font='700 21px Jost,system-ui,sans-serif';
-      ctx.fillText(torn?'\uD83E\uDEA8 The big ice rock tore the basket!':'',W/2,H/2-14);
+      ctx.fillText(torn?'\uD83E\uDEA8 3 rock hits tore the basket!':'',W/2,H/2-14);
       ctx.fillStyle='#fff';ctx.font='700 27px Jost,system-ui,sans-serif';
       ctx.fillText('Score: '+score+'   \u00B7   Best: '+best,W/2,H/2+16);
       ctx.font='600 19px Jost,system-ui,sans-serif';
@@ -1192,7 +1211,7 @@
   function endGame(){
     running=false;over=true;
     if(score>best){best=score;try{localStorage.setItem('capri-snow-best',String(best));}catch(e){}}
-    statusEl.textContent='\uD83C\uDF84 Game over! The ice rock tore the basket. You scored '+score+' points. Best: '+best+'.';
+    statusEl.textContent='\uD83C\uDF84 Game over! 3 big ice rock hits tore the basket. You scored '+score+' points. Best: '+best+'.';
     startBtn.textContent='\u25B6 Play Again';
     updateHud();draw();
   }
@@ -1213,15 +1232,22 @@
       basket.targetX=Math.max(basket.w/2,Math.min(W-basket.w/2,basket.targetX));
       basket.x+=(basket.targetX-basket.x)*Math.min(1,dt*16);
       if(shake>0)shake=Math.max(0,shake-dt*26);
+      if(invuln>0)invuln=Math.max(0,invuln-dt);
+      if(hitFlash>0)hitFlash=Math.max(0,hitFlash-dt);
       var basketTop=H-58;
       for(var i=flakes.length-1;i>=0;i--){
         var f=flakes[i];
         f.y+=f.vy*dt;f.rot+=f.vr*dt;
         f.x+=Math.sin(elapsed*2.2+f.phase)*f.sway*dt;
         if(f.rock){
-          if(f.y+f.r*.55>=basketTop&&f.y<basketTop+34&&Math.abs(f.x-basket.x)<=basket.w/2+f.r*.35){
-            torn=true;shake=16;burst(f.x,basketTop+6,false);
-            flakes.splice(i,1);updateHud();endGame();return;
+          if(invuln<=0&&f.y+f.r*.55>=basketTop&&f.y<basketTop+34&&Math.abs(f.x-basket.x)<=basket.w/2+f.r*.35){
+            /* one rock = one life; brief invulnerability so it counts once */
+            lives--;shake=16;hitFlash=.4;invuln=1.2;
+            burst(f.x,basketTop+6,false);
+            flakes.splice(i,1);
+            if(lives<=0){torn=true;updateHud();endGame();return;}
+            statusEl.textContent='\uD83E\uDEA8 Ouch! Big ice rock hit \u2014 lost 1 life! '+lives+(lives===1?' life':' lives')+' left. Avoid rocks!';
+            updateHud();continue;
           }
           if(f.y-f.r>H-20){flakes.splice(i,1);shake=Math.max(shake,4);burst(f.x,H-26,false);}
           continue;
@@ -1246,11 +1272,12 @@
   }
   function start(){
     score=0;elapsed=0;spawnTimer=0;rockTimer=5;flakes=[];sparks=[];torn=false;
+    lives=3;invuln=0;hitFlash=0;
     over=false;paused=false;running=true;shake=0;
     basket.x=W/2;basket.targetX=W/2;
     pauseBtn.textContent='\u23F8 Pause';
     startBtn.textContent='\u21BB Restart';
-    statusEl.textContent='Catch the snow in the basket! Dodge the big ice rocks!';
+    statusEl.textContent='Catch the snow in the basket! Avoid rocks \u2014 3 hits = Game Over!';
     updateHud();
     if(raf)cancelAnimationFrame(raf);
     lastTs=performance.now();
