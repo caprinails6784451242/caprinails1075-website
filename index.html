@@ -406,6 +406,32 @@
   .voucher-offers{display:flex;flex-wrap:wrap;justify-content:center;gap:18px 44px;margin:6px 0 4px}
   .voucher-offer{min-width:180px}
   .voucher-offer p{margin:6px auto 0}
+
+  /* Christmas Special + Gift Cards — Dec 19-25, 2026 */
+  .xmas{position:relative;overflow:hidden;max-width:1040px;margin:44px auto 10px;padding:0;border-radius:28px;color:#fff8ec;background:radial-gradient(900px 420px at 15% -10%,rgba(212,175,55,.38),transparent 55%),radial-gradient(700px 380px at 95% 110%,rgba(179,39,45,.55),transparent 55%),linear-gradient(135deg,#123524 0%,#17452f 48%,#5c1420 100%);box-shadow:0 24px 55px rgba(35,20,10,.28);border:1px solid rgba(212,175,55,.55)}
+  .xmas:before{content:"";position:absolute;inset:10px;border:1px solid rgba(255,232,170,.45);border-radius:20px;pointer-events:none}
+  .xmas-in{position:relative;padding:42px 42px 36px;text-align:center}
+  .xmas-logo{width:118px;height:118px;object-fit:cover;border-radius:50%;margin:0 auto 14px;background:#fff;border:3px solid #e8c766;box-shadow:0 10px 28px rgba(0,0,0,.35)}
+  .xmas-eyebrow{letter-spacing:.34em;text-transform:uppercase;font-size:12px;font-weight:700;color:#f2d98c}
+  .xmas h2{font-size:clamp(36px,5.4vw,54px);color:#fff;margin:8px 0 6px;text-shadow:0 3px 14px rgba(0,0,0,.35)}
+  .xmas-sub{margin:0 auto 26px;color:#f7e8c8;font-size:17px}
+  .xmas-grid{display:grid;grid-template-columns:1fr 1.25fr;gap:18px;text-align:left}
+  .xmas-card{background:rgba(255,250,238,.97);color:#3d2226;border-radius:20px;padding:24px 24px 22px;box-shadow:0 14px 34px rgba(0,0,0,.22)}
+  .xmas-card h3{font-size:29px;color:#7c1d22;margin-bottom:8px}
+  .xmas-off{font-family:"Cormorant Garamond",serif;font-size:58px;line-height:.95;font-weight:700;color:#b3272d}
+  .xmas-card p{color:#6f565b;margin:8px 0 0}
+  .gift-btns{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}
+  .gift-btn{display:block;text-decoration:none;text-align:center;border-radius:16px;padding:15px 10px;background:linear-gradient(180deg,#c52b34,#8e1d23);color:#fff;box-shadow:0 9px 20px rgba(142,29,35,.32);border:1px solid #e8c766;transition:transform .15s ease,filter .15s ease}
+  .gift-btn:hover{filter:brightness(1.08);transform:translateY(-2px)}
+  .gift-btn b{display:block;font-size:21px;line-height:1.15}
+  .gift-btn span{display:block;font-size:13.5px;color:#ffe9a8;font-weight:700;letter-spacing:.04em;text-transform:uppercase;margin-top:3px}
+  .xmas-hours{display:flex;flex-wrap:wrap;justify-content:center;gap:9px;margin:24px 0 14px}
+  .xmas-hours span{background:rgba(255,255,255,.12);border:1px solid rgba(255,232,170,.5);border-radius:999px;padding:7px 14px;font-size:14.5px;font-weight:600}
+  .xmas-hours .closed{background:#8e1d23;border-color:#e8c766}
+  .xmas-foot{font-size:14px;color:#f7e8c8;margin:0}
+  .xmas-foot a{color:#fff;font-weight:700}
+  @media(max-width:760px){.xmas{margin:34px 14px 6px}.xmas-in{padding:34px 20px 28px}.xmas-grid{grid-template-columns:1fr}.gift-btns{grid-template-columns:1fr 1fr}.xmas-logo{width:96px;height:96px}}
+  @media(max-width:430px){.gift-btns{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -453,15 +479,38 @@
   </div>
 
   <!-- CHRISTMAS SPECIAL + GIFT CARDS (Dec 19-25, 2026) -->
-  <section id="gift-cards" style="max-width:880px;margin:40px auto 8px;padding:36px 24px;border-radius:24px;text-align:center;color:#fff;background:linear-gradient(135deg,#7a1030,#b03a5b 55%,#d96b8a);box-shadow:0 12px 32px rgba(122,16,48,.28)">
-    <img src="assets/logo.png" alt="Capri Nails logo" style="width:170px;max-width:60%;background:#fff;border-radius:18px;padding:10px 14px;border:2px solid #ffe9c9;box-shadow:0 8px 22px rgba(0,0,0,.25);margin-bottom:14px" />
-    <div style="letter-spacing:.35em;text-transform:uppercase;font-size:12px;color:#ffe9c9">Capri Nails · Woodstock, GA</div>
-    <h2 style="font-size:38px;margin:10px 0 8px;color:#fff">🎄 Christmas Special · Dec 19–25</h2>
-    <p style="font-size:22px;line-height:1.5;margin:0 auto 12px"><strong style="color:#ffe9c9">10% OFF Full Set, Gel X, Builder Gel &amp; Acrylic</strong></p>
-    <p style="font-size:19px;line-height:1.6;max-width:640px;margin:0 auto">🎁 <strong style="color:#ffe9c9">Gift Cards: Buy $50, Get $55</strong> — 10% extra value! Beautifully printed in salon with our logo, ready to give.</p>
-    <p style="font-size:16px;line-height:1.7;margin:18px auto 4px"><strong>Holiday Hours:</strong> Dec 24 · 10 AM–5 PM &nbsp;|&nbsp; Dec 25 · <strong>Closed</strong> &nbsp;|&nbsp; Dec 26 · 10 AM–7 PM<br />Dec 31 · 10 AM–5 PM &nbsp;|&nbsp; Jan 1 · 10 AM–5 PM</p>
-    <p style="margin:18px 0 6px"><a href="tel:+16784451242" style="display:inline-block;background:#fff;color:#7a1030;font-weight:bold;text-decoration:none;padding:13px 28px;border-radius:999px">Call (678) 445-1242</a></p>
-    <p style="font-size:13.5px;color:rgba(255,255,255,.94);margin:8px 0 0">1075 Buckhead Crossing, Suite 120, Woodstock, GA 30189 · Mon–Sat 10 AM–7 PM · Closed Sundays · Walk-ins welcome</p>
+  <section class="xmas" id="gift-cards" aria-labelledby="xmas-title">
+    <div class="xmas-in">
+      <img class="xmas-logo" src="assets/logo.png" alt="Capri Nails logo" />
+      <div class="xmas-eyebrow">Capri Nails · Woodstock, GA</div>
+      <h2 id="xmas-title">Christmas Special</h2>
+      <p class="xmas-sub">December 19–25 · Your nails, your style, our passion.</p>
+      <div class="xmas-grid">
+        <article class="xmas-card">
+          <div class="xmas-off">10% OFF</div>
+          <h3>Full Set · Gel X<br />Builder Gel · Acrylic</h3>
+          <p>Fresh holiday nails, Dec 19–24 while we are open. Walk-ins welcome.</p>
+        </article>
+        <article class="xmas-card">
+          <h3>🎁 Gift Cards</h3>
+          <p><strong>Buy $50, get $55</strong> · <strong>Buy $100, get $110</strong><br />10% extra value, beautifully printed in salon with our logo — ready to give.</p>
+          <div class="gift-btns">
+            <!-- Replace href="#" with the Stripe Payment Link for the $50 gift card -->
+            <a class="gift-btn" href="#" data-gift-amount="50" aria-label="Buy a $50 gift card, get $55 value"><b>Buy $50 Gift Card</b><span>Get $55 value</span></a>
+            <!-- Replace href="#" with the Stripe Payment Link for the $100 gift card -->
+            <a class="gift-btn" href="#" data-gift-amount="100" aria-label="Buy a $100 gift card, get $110 value"><b>Buy $100 Gift Card</b><span>Get $110 value</span></a>
+          </div>
+        </article>
+      </div>
+      <div class="xmas-hours" aria-label="Holiday hours">
+        <span>Dec 24 · 10 AM–5 PM</span>
+        <span class="closed">Dec 25 · Closed</span>
+        <span>Dec 26 · 10 AM–7 PM</span>
+        <span>Dec 31 · 10 AM–5 PM</span>
+        <span>Jan 1 · 10 AM–5 PM</span>
+      </div>
+      <p class="xmas-foot">1075 Buckhead Crossing, Suite 120, Woodstock, GA 30189 · <a href="tel:+16784451242">(678) 445-1242</a><br />Mon–Sat 10 AM–7 PM · Closed Sundays · Walk-ins welcome</p>
+    </div>
   </section>
 
   <!-- FEATURED PEDICURES -->
