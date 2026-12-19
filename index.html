@@ -522,7 +522,7 @@
 
       <div class="mini-game-wrap">
         <button class="mini-game-btn" id="mini-game-open" type="button" aria-expanded="false" aria-controls="snow-game">❄️ Mini Game — Catch the Snow! 🧺</button>
-        <p class="mini-game-hint">Move the basket, catch the falling snow, and score points. It gets faster and faster!</p>
+        <p class="mini-game-hint">Move the basket, catch the falling snow, and score points. It gets faster and faster — but dodge the big ice rocks, they tear the basket!</p>
       </div>
       <p class="xmas-foot">1075 Buckhead Crossing, Suite 120, Woodstock, GA 30189 · <a href="tel:+16784451242">(678) 445-1242</a><br />Mon–Sat 10 AM–7 PM · Closed Sundays · Walk-ins welcome</p>
     </div>
@@ -535,17 +535,17 @@
       <div class="snow-game-head">
         <div>
           <h2 id="snow-game-title">❄️ Catch the Snow</h2>
-          <p>Golden snowflakes are worth 30 points!</p>
+          <p>Golden snowflakes are worth 30 points! ⚠️ A big ice rock tears the basket — Game Over!</p>
         </div>
         <div class="snow-stats" aria-label="Game score">
           <div class="snow-stat"><small>Score</small><b id="snow-score">0</b></div>
-          <div class="snow-stat"><small>Lives</small><b id="snow-lives">❤️❤️❤️</b></div>
+          <div class="snow-stat"><small>Danger</small><b id="snow-danger">🪨 Avoid rocks!</b></div>
           <div class="snow-stat"><small>Speed</small><b id="snow-speed">×1.0</b></div>
           <div class="snow-stat"><small>Best</small><b id="snow-best">0</b></div>
         </div>
       </div>
       <div class="snow-canvas-wrap">
-        <canvas id="snow-canvas" width="960" height="440" aria-label="Snow catching game. Move the basket with your mouse, finger, or the left and right arrow keys to catch falling snowflakes."></canvas>
+        <canvas id="snow-canvas" width="960" height="440" aria-label="Snow catching game. Move the basket with your mouse, finger, or the left and right arrow keys to catch falling snowflakes and dodge big ice rocks."></canvas>
       </div>
       <div class="snow-game-controls">
         <button id="snow-start" type="button">▶ Play Again</button>
@@ -553,7 +553,7 @@
         <button id="snow-close" class="secondary" type="button">✕ Close Game</button>
         <p class="snow-status" id="snow-status" role="status" aria-live="polite">Catch the snow in the basket!</p>
       </div>
-      <p class="snow-how">🖱️ Move your mouse &nbsp;·&nbsp; 👆 Slide your finger &nbsp;·&nbsp; ⌨️ Use ← → arrow keys &nbsp;·&nbsp; ❄️ +10 points &nbsp;·&nbsp; ✨ Golden flake +30</p>
+      <p class="snow-how">🖱️ Move your mouse &nbsp;·&nbsp; 👆 Slide your finger &nbsp;·&nbsp; ⌨️ Use ← → arrow keys &nbsp;·&nbsp; ❄️ +10 points &nbsp;·&nbsp; ✨ Golden flake +30 &nbsp;·&nbsp; 🪨 Big ice rock = torn basket, Game Over!</p>
     </div>
   </section>
 
@@ -958,7 +958,9 @@
 <script>
 /* Christmas Mini Game — Catch the Snow.
    Click "Mini Game": the basket appears, snow falls faster and faster,
-   and every flake caught in the basket scores points. */
+   and every flake caught in the basket scores points. Missing a flake
+   costs nothing; a big ice rock hitting the basket tears a hole in it
+   and ends the game instantly. */
 (function(){
   var openBtn=document.getElementById('mini-game-open');
   var panel=document.getElementById('snow-game');
@@ -966,7 +968,6 @@
   if(!openBtn||!panel||!canvas||!canvas.getContext)return;
   var ctx=canvas.getContext('2d');
   var scoreEl=document.getElementById('snow-score');
-  var livesEl=document.getElementById('snow-lives');
   var speedEl=document.getElementById('snow-speed');
   var bestEl=document.getElementById('snow-best');
   var statusEl=document.getElementById('snow-status');
@@ -976,7 +977,7 @@
 
   var W=960,H=440,dpr=1;
   var running=false,paused=false,over=false,raf=null,lastTs=0;
-  var score=0,lives=3,elapsed=0,spawnTimer=0,shake=0;
+  var score=0,elapsed=0,spawnTimer=0,rockTimer=5,shake=0,torn=false;
   var flakes=[],sparks=[],stars=[];
   var basket={x:480,w:132,h:58,targetX:480};
   var keys={left:false,right:false};
@@ -999,7 +1000,6 @@
   }
   function updateHud(){
     scoreEl.textContent=score;
-    livesEl.textContent=lives>0?new Array(lives+1).join('\u2764\uFE0F'):'\u2014';
     speedEl.textContent='\u00D7'+speedMul().toFixed(1);
     bestEl.textContent=best;
   }
@@ -1011,6 +1011,17 @@
       vy:(92+Math.random()*72)*speedMul(),
       sway:14+Math.random()*30,phase:Math.random()*6.28,
       rot:Math.random()*6.28,vr:(Math.random()-.5)*1.6,gold:gold
+    });
+  }
+  function spawnRock(){
+    flakes.push({
+      rock:true,
+      x:44+Math.random()*(W-88),y:-44,
+      r:28+Math.random()*9,
+      vy:(150+Math.random()*55)*speedMul(),
+      sway:5+Math.random()*9,phase:Math.random()*6.28,
+      rot:Math.random()*6.28,vr:(Math.random()-.5)*.9,gold:false,
+      seed:Math.random()*6.28
     });
   }
   function burst(x,y,gold){
@@ -1034,6 +1045,32 @@
     }
     ctx.beginPath();ctx.arc(0,0,f.gold?3.6:2.7,0,6.29);
     ctx.fillStyle=f.gold?'#fff0a8':'#eaf6ff';ctx.fill();
+    ctx.restore();
+  }
+  function drawRock(f){
+    ctx.save();ctx.translate(f.x,f.y);ctx.rotate(f.rot);
+    ctx.shadowColor='rgba(10,25,45,.55)';ctx.shadowBlur=14;ctx.shadowOffsetY=6;
+    var grad=ctx.createRadialGradient(-f.r*.35,-f.r*.4,f.r*.15,0,0,f.r*1.15);
+    grad.addColorStop(0,'#d7e6f2');grad.addColorStop(.45,'#8fa9bd');grad.addColorStop(1,'#546b7e');
+    ctx.beginPath();
+    for(var i=0;i<9;i++){
+      var a=i/9*6.283,rr=f.r*(.78+.24*Math.abs(Math.sin(f.seed+i*1.7)));
+      var px=Math.cos(a)*rr,py=Math.sin(a)*rr*.88;
+      if(i===0)ctx.moveTo(px,py);else ctx.lineTo(px,py);
+    }
+    ctx.closePath();ctx.fillStyle=grad;ctx.fill();
+    ctx.shadowBlur=0;ctx.shadowOffsetY=0;
+    ctx.strokeStyle='rgba(35,55,75,.65)';ctx.lineWidth=2.5;ctx.stroke();
+    /* icy cracks */
+    ctx.strokeStyle='rgba(240,250,255,.85)';ctx.lineWidth=2;ctx.lineCap='round';
+    ctx.beginPath();
+    ctx.moveTo(-f.r*.55,-f.r*.15);ctx.lineTo(-f.r*.12,f.r*.08);ctx.lineTo(f.r*.28,-f.r*.28);
+    ctx.moveTo(-f.r*.12,f.r*.08);ctx.lineTo(f.r*.05,f.r*.55);
+    ctx.moveTo(f.r*.28,-f.r*.28);ctx.lineTo(f.r*.62,f.r*.05);
+    ctx.stroke();
+    /* snow cap */
+    ctx.beginPath();ctx.ellipse(-f.r*.12,-f.r*.62,f.r*.55,f.r*.26,-.18,0,6.29);
+    ctx.fillStyle='rgba(255,255,255,.95)';ctx.fill();
     ctx.restore();
   }
   function drawBasket(){
@@ -1076,6 +1113,18 @@
     ctx.beginPath();ctx.moveTo(0,0);ctx.quadraticCurveTo(26,-16,30,0);ctx.quadraticCurveTo(26,16,0,0);ctx.fill();
     ctx.beginPath();ctx.arc(0,0,7,0,6.29);ctx.fillStyle='#8e1d23';ctx.fill();
     ctx.restore();
+    if(torn){
+      /* jagged hole torn by the ice rock, snow spilling out */
+      ctx.save();ctx.translate(x+w*.14,y+h*.62);
+      ctx.beginPath();
+      var pts=[[-26,-6],[-12,-15],[2,-8],[14,-16],[27,-4],[18,7],[26,16],[8,13],[-4,20],[-16,10],[-28,14],[-20,2]];
+      pts.forEach(function(pt,i){if(i===0)ctx.moveTo(pt[0],pt[1]);else ctx.lineTo(pt[0],pt[1]);});
+      ctx.closePath();ctx.fillStyle='#2b1a0c';ctx.fill();
+      ctx.strokeStyle='#5b3a1e';ctx.lineWidth=3;ctx.stroke();
+      ctx.beginPath();ctx.ellipse(0,24,24,7,0,0,6.29);
+      ctx.fillStyle='#ffffff';ctx.fill();
+      ctx.restore();
+    }
     ctx.restore();
   }
   function drawTree(x,base,hgt){
@@ -1113,7 +1162,7 @@
     ctx.quadraticCurveTo(W*.3,H-58,W*.58,H-36);
     ctx.quadraticCurveTo(W*.82,H-18,W,H-40);ctx.lineTo(W,H);ctx.lineTo(0,H);ctx.closePath();
     ctx.fillStyle='#ffffff';ctx.fill();
-    flakes.forEach(drawFlake);
+    flakes.forEach(function(f){if(f.rock)drawRock(f);else drawFlake(f);});
     sparks.forEach(function(sp){
       ctx.globalAlpha=Math.max(0,sp.life);
       ctx.fillStyle=sp.gold?'#ffd94d':'#dff3ff';
@@ -1131,7 +1180,9 @@
       ctx.fillStyle='rgba(4,20,38,.58)';ctx.fillRect(0,0,W,H);
       ctx.textAlign='center';ctx.fillStyle='#ffe9a8';
       ctx.font='800 44px Jost,system-ui,sans-serif';
-      ctx.fillText('\uD83C\uDF84 Game Over!',W/2,H/2-28);
+      ctx.fillText('\uD83C\uDF84 Game Over!',W/2,H/2-46);
+      ctx.fillStyle='#fff';ctx.font='700 21px Jost,system-ui,sans-serif';
+      ctx.fillText(torn?'\uD83E\uDEA8 The big ice rock tore the basket!':'',W/2,H/2-14);
       ctx.fillStyle='#fff';ctx.font='700 27px Jost,system-ui,sans-serif';
       ctx.fillText('Score: '+score+'   \u00B7   Best: '+best,W/2,H/2+16);
       ctx.font='600 19px Jost,system-ui,sans-serif';
@@ -1141,7 +1192,7 @@
   function endGame(){
     running=false;over=true;
     if(score>best){best=score;try{localStorage.setItem('capri-snow-best',String(best));}catch(e){}}
-    statusEl.textContent='\uD83C\uDF84 Game over! You scored '+score+' points. Best: '+best+'.';
+    statusEl.textContent='\uD83C\uDF84 Game over! The ice rock tore the basket. You scored '+score+' points. Best: '+best+'.';
     startBtn.textContent='\u25B6 Play Again';
     updateHud();draw();
   }
@@ -1154,6 +1205,9 @@
       spawnTimer-=dt*1000;
       var interval=Math.max(300,860-elapsed*9-score*.55);
       if(spawnTimer<=0){spawn();spawnTimer=interval*(0.75+Math.random()*.5);}
+      /* a big ice rock falls occasionally, a little more often over time */
+      rockTimer-=dt;
+      if(rockTimer<=0){spawnRock();rockTimer=Math.max(3.1,6.4-elapsed*.035)*(0.8+Math.random()*.55);}
       if(keys.left)basket.targetX-=560*dt;
       if(keys.right)basket.targetX+=560*dt;
       basket.targetX=Math.max(basket.w/2,Math.min(W-basket.w/2,basket.targetX));
@@ -1164,17 +1218,22 @@
         var f=flakes[i];
         f.y+=f.vy*dt;f.rot+=f.vr*dt;
         f.x+=Math.sin(elapsed*2.2+f.phase)*f.sway*dt;
+        if(f.rock){
+          if(f.y+f.r*.55>=basketTop&&f.y<basketTop+34&&Math.abs(f.x-basket.x)<=basket.w/2+f.r*.35){
+            torn=true;shake=16;burst(f.x,basketTop+6,false);
+            flakes.splice(i,1);updateHud();endGame();return;
+          }
+          if(f.y-f.r>H-20){flakes.splice(i,1);shake=Math.max(shake,4);burst(f.x,H-26,false);}
+          continue;
+        }
         if(f.y+f.r*.45>=basketTop&&f.y<basketTop+30&&Math.abs(f.x-basket.x)<=basket.w/2){
           score+=f.gold?30:10;
           burst(f.x,basketTop-4,f.gold);
           statusEl.textContent=f.gold?'\u2728 Golden snowflake! +30 points!':'\u2744\uFE0F Caught! +10 points!';
           flakes.splice(i,1);continue;
         }
-        if(f.y-f.r>H-24){
-          flakes.splice(i,1);lives--;shake=9;
-          statusEl.textContent=lives>0?'\uD83D\uDCA8 Missed one! '+lives+(lives===1?' life':' lives')+' left.':'\uD83D\uDCA8 Missed!';
-          if(lives<=0){updateHud();endGame();return;}
-        }
+        /* missing a snowflake costs nothing — just keep catching */
+        if(f.y-f.r>H-24){flakes.splice(i,1);}
       }
       for(var j=sparks.length-1;j>=0;j--){
         var sp=sparks[j];sp.life-=dt;sp.x+=sp.vx*dt;sp.y+=sp.vy*dt;sp.vy+=260*dt;
@@ -1186,12 +1245,12 @@
     raf=requestAnimationFrame(step);
   }
   function start(){
-    score=0;lives=3;elapsed=0;spawnTimer=0;flakes=[];sparks=[];
+    score=0;elapsed=0;spawnTimer=0;rockTimer=5;flakes=[];sparks=[];torn=false;
     over=false;paused=false;running=true;shake=0;
     basket.x=W/2;basket.targetX=W/2;
     pauseBtn.textContent='\u23F8 Pause';
     startBtn.textContent='\u21BB Restart';
-    statusEl.textContent='Catch the snow in the basket! It gets faster and faster!';
+    statusEl.textContent='Catch the snow in the basket! Dodge the big ice rocks!';
     updateHud();
     if(raf)cancelAnimationFrame(raf);
     lastTs=performance.now();
