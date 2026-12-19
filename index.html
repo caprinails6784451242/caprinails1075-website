@@ -359,6 +359,17 @@
   .explore h3{font-size:27px;margin-bottom:6px}.explore p{color:var(--ink-soft);margin:0}
   .explore span{color:var(--red);font-weight:600}
 
+  /* meet our team — no faces, real work photos */
+  .team-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+  .team-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);display:flex;flex-direction:column}
+  .team-card img{width:100%;aspect-ratio:4/3;object-fit:cover}
+  .team-in{padding:20px 22px 22px;display:flex;flex-direction:column;flex:1}
+  .team-in h3{font-size:26px;margin:0}
+  .team-role{color:var(--red);font-weight:700;margin:4px 0 10px}
+  .team-in p{color:var(--ink-soft);margin:0 0 18px}
+  .team-in .btn{margin-top:auto;align-self:flex-start}
+  @media (max-width:820px){ .team-grid{grid-template-columns:1fr;max-width:440px;margin:0 auto} }
+
   /* ===== Seasonal holiday themes (auto by US calendar; layout unchanged) ===== */
   .season-greeting{display:inline-block;margin:0 14px 0 0;padding:2px 14px;border-radius:999px;background:var(--gold-soft);border:1px solid var(--gold);color:var(--red-deep);font-weight:700;white-space:nowrap}
   html[data-season="christmas"]{--bg:#f4f8f2;--bg-soft:#e3efe0;--red:#b3272d;--red-deep:#8e1d23;--gold:#1e7a3c;--gold-soft:#d8ecd2;--pink:#e9b7bd;--line:#cfdfc8}
@@ -633,6 +644,41 @@
         <a href="services.html"><h3>Services &amp; Prices</h3><p>Spa pedicures, manicures, acrylic, SNS, Gel X, builder gel, kids services and waxing — with our full price list.</p><span>See services &amp; prices →</span></a>
         <a href="gallery.html"><h3>Gallery</h3><p>Real sets done at Capri Nails and photos inside our Suite 120 salon.</p><span>See the gallery →</span></a>
         <a href="visit.html"><h3>Visit Us</h3><p>1075 Buckhead Crossing, Suite 120, Woodstock, GA 30189. Mon–Sat 10 AM–7 PM, closed Sundays.</p><span>Hours &amp; directions →</span></a>
+      </div>
+    </div>
+  </section>
+
+  <section id="team" aria-labelledby="team-title">
+    <div class="wrap">
+      <div class="sec-head"><h2 id="team-title">Meet Our Team</h2><p>Real work from our Suite 120 salon — pick your technician when you book.</p><div class="rule"></div></div>
+      <div class="team-grid">
+        <article class="team-card">
+          <img src="assets/real-black-french.jpg" alt="Black French nail set, real work at Capri Nails" loading="lazy" />
+          <div class="team-in">
+            <h3>Don Nguyen</h3>
+            <div class="team-role">Nail Technician · 22 years of experience</div>
+            <p>Full menu: manicures, pedicures, acrylic, Gel X, builder gel, SNS, nail art and waxing.</p>
+            <a class="btn btn-gold" href="https://dikidi.net/1980985" target="_blank" rel="noopener">Book with Don</a>
+          </div>
+        </article>
+        <article class="team-card">
+          <img src="assets/pastel-floral-real.webp" alt="Pastel floral nail art with gold accents, real work at Capri Nails" loading="lazy" />
+          <div class="team-in">
+            <h3>Julie Tran</h3>
+            <div class="team-role">Nail Technician · 22 years of experience</div>
+            <p>Full menu: manicures, pedicures, acrylic, Gel X, builder gel, SNS, nail art and waxing.</p>
+            <a class="btn btn-gold" href="https://dikidi.net/1980985" target="_blank" rel="noopener">Book with Julie</a>
+          </div>
+        </article>
+        <article class="team-card">
+          <img src="assets/salon-interior-real.webp" alt="Spa pedicure lounge inside Capri Nails" loading="lazy" />
+          <div class="team-in">
+            <h3>Danny Phu</h3>
+            <div class="team-role">Pedicure Specialist · 1 year of experience</div>
+            <p>Pedicures, gel and chrome add-ons, polish changes, removal, paraffin and collagen gloves.</p>
+            <a class="btn btn-gold" href="https://dikidi.net/1980985" target="_blank" rel="noopener">Book with Danny</a>
+          </div>
+        </article>
       </div>
     </div>
   </section>
