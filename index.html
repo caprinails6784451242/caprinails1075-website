@@ -390,6 +390,15 @@
   .faq-answer a{font-weight:700}
   @media (max-width:560px){.reviews-card{padding:28px 18px}.reviews-score{font-size:60px}.reviews-stars{font-size:32px}.faq-item summary{font-size:17px;padding-left:17px}.faq-answer{padding:0 17px 18px}}
 
+  /* follow Capri Nails — social links */
+  .social-card{max-width:980px;margin:0 auto;text-align:center;background:linear-gradient(135deg,var(--surface),var(--bg-soft));border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:34px 28px}
+  .social-card>p{color:var(--ink-soft);margin:0 auto 24px;max-width:62ch}
+  .social-grid{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
+  .social-grid a{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:11px 20px;border-radius:999px;background:var(--surface);border:1.5px solid var(--gold);color:var(--red-deep);font-weight:700;text-decoration:none;box-shadow:0 6px 16px rgba(90,40,40,.10);transition:transform .15s ease,background .15s ease,color .15s ease}
+  .social-grid a:hover,.social-grid a:focus-visible{background:var(--red-deep);color:#fff;transform:translateY(-2px)}
+  .social-grid a:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+  @media (max-width:560px){.social-card{padding:28px 18px}.social-grid a{flex:1 1 calc(50% - 12px);padding:11px 10px}}
+
   /* ===== Seasonal holiday themes (auto by US calendar; layout unchanged) ===== */
   .season-greeting{display:inline-block;margin:0 14px 0 0;padding:2px 14px;border-radius:999px;background:var(--gold-soft);border:1px solid var(--gold);color:var(--red-deep);font-weight:700;white-space:nowrap}
   html[data-season="christmas"]{--bg:#f4f8f2;--bg-soft:#e3efe0;--red:#b3272d;--red-deep:#8e1d23;--gold:#1e7a3c;--gold-soft:#d8ecd2;--pink:#e9b7bd;--line:#cfdfc8}
@@ -678,7 +687,7 @@
             <h3>Don Nguyen</h3>
             <div class="team-role">Manicure &amp; Pedicure Specialist · 22 years of experience</div>
             <p>Full menu: manicures, pedicures, acrylic, Gel X, builder gel, SNS, nail art and waxing.</p>
-            <a class="btn btn-gold" href="https://dikidi.net/1980985" target="_blank" rel="noopener">Book with Don</a>
+            <a class="btn btn-gold" href="https://dikidi.net/1980985?p=3.pi-po-sm-ssm&amp;o=1&amp;m=4256177" target="_blank" rel="noopener">Book with Don</a>
           </div>
         </article>
         <article class="team-card">
@@ -687,7 +696,7 @@
             <h3>Julie Tran</h3>
             <div class="team-role">Pedicure &amp; Waxing Specialist · 22 years of experience</div>
             <p>Pedicures are her specialty and her waxing skill is outstanding; manicures available too.</p>
-            <a class="btn btn-gold" href="https://dikidi.net/1980985" target="_blank" rel="noopener">Book with Julie</a>
+            <a class="btn btn-gold" href="https://dikidi.net/1980985?p=3.pi-po-sm-ssm&amp;o=1&amp;m=4256209" target="_blank" rel="noopener">Book with Julie</a>
           </div>
         </article>
         <article class="team-card">
@@ -696,7 +705,7 @@
             <h3>Danny Phu</h3>
             <div class="team-role">Pedicure Specialist · 1 year of experience</div>
             <p>Pedicures, gel and chrome add-ons, polish changes, removal, paraffin and collagen gloves.</p>
-            <a class="btn btn-gold" href="https://dikidi.net/1980985" target="_blank" rel="noopener">Book with Danny</a>
+            <a class="btn btn-gold" href="https://dikidi.net/1980985?p=3.pi-po-sm-ssm&amp;o=1&amp;m=4683513" target="_blank" rel="noopener">Book with Danny</a>
           </div>
         </article>
       </div>
@@ -733,6 +742,14 @@
           <div class="faq-answer"><p>Find us at 1075 Buckhead Crossing, Suite 120, Woodstock, GA 30189, in The Shops At Towne Lake.</p></div>
         </details>
         <details class="faq-item" name="capri-faq">
+          <summary>Is parking available?</summary>
+          <div class="faq-answer"><p>Yes — free parking is available both in front of and behind the salon.</p></div>
+        </details>
+        <details class="faq-item" name="capri-faq">
+          <summary>How do you keep your tools clean?</summary>
+          <div class="faq-answer"><p>Your comfort and safety matter to us. Our tools are cleaned and sanitized following proper nail-salon sanitation practices, and we use single-use disposable tools where appropriate.</p></div>
+        </details>
+        <details class="faq-item" name="capri-faq">
           <summary>Do you offer birthday or new-customer discounts?</summary>
           <div class="faq-answer"><p>Yes — enjoy $5 off on your birthday, and new customers receive 10% off.</p></div>
         </details>
@@ -747,6 +764,14 @@
         <details class="faq-item" name="capri-faq">
           <summary>Do you offer bikini waxing?</summary>
           <div class="faq-answer"><p>Bikini waxing is available on request only. Please ask the salon for details.</p></div>
+        </details>
+        <details class="faq-item" name="capri-faq">
+          <summary>What is your cancellation policy?</summary>
+          <div class="faq-answer"><p>You may cancel your appointment at no charge. Please let us know as soon as you can so we can offer the time to another guest.</p></div>
+        </details>
+        <details class="faq-item" name="capri-faq">
+          <summary>What payment methods do you accept?</summary>
+          <div class="faq-answer"><p>We accept most major credit and debit cards.</p></div>
         </details>
       </div>
     </div>
@@ -774,6 +799,26 @@
     <div class="voucher-actions">
       <a class="btn btn-gold" href="https://dikidi.net/1980985" target="_blank" rel="noopener">Book Online</a>
       <a class="btn btn-call" href="tel:+16784451242">Call (678) 445-1242</a>
+    </div>
+  </section>
+  <section id="follow" aria-labelledby="follow-title">
+    <div class="wrap">
+      <div class="sec-head"><h2 id="follow-title">Follow Capri Nails</h2><p>Fresh nail designs, seasonal specials and salon updates — follow us on your favorite platform.</p><div class="rule"></div></div>
+      <div class="social-card">
+        <p>See our latest manicures, pedicures, waxing and holiday nail ideas from Capri Nails in Woodstock, GA.</p>
+        <nav class="social-grid" aria-label="Capri Nails social media links">
+          <a href="https://www.facebook.com/profile.php?id=61595819837881" target="_blank" rel="noopener">Facebook</a>
+          <a href="https://www.instagram.com/caprinails1075/" target="_blank" rel="noopener">Instagram @caprinails1075</a>
+          <a href="https://www.instagram.com/capri_nails_1075/" target="_blank" rel="noopener">Instagram @capri_nails_1075</a>
+          <a href="https://www.tiktok.com/@capri.nails5" target="_blank" rel="noopener">TikTok @capri.nails5</a>
+          <a href="https://www.youtube.com/@CapriNails1075" target="_blank" rel="noopener">YouTube @CapriNails1075</a>
+          <a href="https://www.threads.com/@caprinails1075" target="_blank" rel="noopener">Threads @caprinails1075</a>
+          <a href="https://x.com/CapriNails1075" target="_blank" rel="noopener">X @CapriNails1075</a>
+          <a href="https://www.pinterest.com/caprinails6784451242/" target="_blank" rel="noopener">Pinterest</a>
+          <a href="https://www.linkedin.com/company/capri-nails-315308434/" target="_blank" rel="noopener">LinkedIn</a>
+          <a href="https://bsky.app/profile/caprinails1075.bsky.social" target="_blank" rel="noopener">Bluesky</a>
+        </nav>
+      </div>
     </div>
   </section>
 </main>
