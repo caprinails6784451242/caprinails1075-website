@@ -377,6 +377,12 @@
   .reviews-stars:before{content:"★★★★★"}
   .reviews-stars i{position:absolute;inset:0 auto 0 0;width:88%;overflow:hidden;font-style:normal;color:#e8a91c;white-space:nowrap}
   .reviews-stars i:before{content:"★★★★★"}
+  .review-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px;margin-top:26px}
+  .review-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:22px;text-align:left}
+  .review-card .r-stars{color:#e8a91c;font-size:19px;letter-spacing:2px}
+  .review-card blockquote{margin:10px 0 14px;color:var(--ink-soft);line-height:1.55}
+  .review-card .r-name{font-weight:700;color:var(--red-deep)}
+  .review-card .r-meta{color:var(--ink-soft);font-size:13px}
   .reviews-card p{color:var(--ink-soft);margin:10px auto 22px;max-width:52ch}
   .faq-list{max-width:860px;margin:0 auto;display:grid;gap:12px}
   .faq-item{background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);overflow:hidden}
@@ -767,6 +773,14 @@
         <div class="reviews-stars" role="img" aria-label="Rated 4.4 out of 5 stars on Google"><i aria-hidden="true"></i></div>
         <p><strong>217 Google reviews</strong> for Capri Nails in Woodstock, GA.</p>
         <a class="btn btn-gold" href="https://www.google.com/maps/search/?api=1&amp;query=Capri+Nails+1075+Buckhead+Crossing+Suite+120+Woodstock+GA+30189" target="_blank" rel="noopener">Read reviews on Google</a>
+      </div>
+      <div class="review-grid">
+        <article class="review-card"><div class="r-stars" role="img" aria-label="5 out of 5 stars">★★★★★</div><blockquote>“This place is great! I have nothing but great things to say! They fixed our nails that another salon messed up. My mom is hard to please and she loves her nails and eyebrows!! Definitely will keep coming back!!”</blockquote><div class="r-name">Dominique West</div><div class="r-meta">Google review · 4 months ago</div></article>
+        <article class="review-card"><div class="r-stars" role="img" aria-label="5 out of 5 stars">★★★★★</div><blockquote>“Love coming here! My nails are done exactly the way I like. Don takes good care of my nails. He has insight that no other nail tech has ever given me about my hands and nails. My daughter now goes here as well now.”</blockquote><div class="r-name">Nivia Selene Tejada</div><div class="r-meta">Google review · 7 months ago</div></article>
+        <article class="review-card"><div class="r-stars" role="img" aria-label="5 out of 5 stars">★★★★★</div><blockquote>“Don gave me a great pedicure! He was friendly and spoke English well and I enjoyed getting to know him. The salon has been totally redone and is very nice and clean inside. Super nice people and I will be back! Give them a try they have new management”</blockquote><div class="r-name">Lisa bendzinski</div><div class="r-meta">Google review · 8 months ago</div></article>
+        <article class="review-card"><div class="r-stars" role="img" aria-label="5 out of 5 stars">★★★★★</div><blockquote>“Everyone was nice and friendly. They did a great job on my manicure and pedicure”</blockquote><div class="r-name">Helen Hankinson</div><div class="r-meta">Google review · 9 months ago</div></article>
+        <article class="review-card"><div class="r-stars" role="img" aria-label="5 out of 5 stars">★★★★★</div><blockquote>“Just love these guys. They are always so nice and very attentive. Me and my husband get pedicures at least once a month. Love Julia Don and Danny.”</blockquote><div class="r-name">Patricia Musselman</div><div class="r-meta">Google review · 10 months ago</div></article>
+        <article class="review-card"><div class="r-stars" role="img" aria-label="5 out of 5 stars">★★★★★</div><blockquote>“Great pedicure! New pedicure spa chairs. Updating nice and clean. They are very friendly!”</blockquote><div class="r-name">Georges</div><div class="r-meta">Google review · 10 months ago</div></article>
       </div>
     </div>
   </section>
