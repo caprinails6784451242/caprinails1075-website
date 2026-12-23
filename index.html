@@ -576,6 +576,8 @@
       <div class="mini-game-wrap">
         <button class="mini-game-btn" id="mini-game-open" type="button" aria-expanded="false" aria-controls="snow-game">❄️ Mini Game — Catch the Snow! 🧺</button>
         <p class="mini-game-hint">Move the basket, catch the falling snow, and score points. It gets faster and faster — but dodge the big ice rocks — each hit costs 1 life, 3 hits and the basket tears!</p>
+        <p style="margin-top:14px"><button class="mini-game-btn" id="memory-open" type="button" aria-expanded="false" aria-controls="memory-game">💅 Mini Game 2 — Nail Memory Match! 🎄</button></p>
+        <p class="mini-game-hint">Flip the cards and match all 6 nail pairs. Fewer moves, better score!</p>
       </div>
       <p class="xmas-foot">1075 Buckhead Crossing, Suite 120, Woodstock, GA 30189 · <a href="tel:+16784451242">(678) 445-1242</a><br />Mon–Sat 10 AM–7 PM · Closed Sundays · Walk-ins welcome</p>
     </div>
@@ -610,6 +612,69 @@
     </div>
   </section>
 
+
+  <!-- MINI GAME 2: NAIL MEMORY MATCH -->
+  <style>
+  .memory-game{max-width:760px;margin:22px auto 10px;padding:10px;border-radius:28px;color:#fff;background:linear-gradient(135deg,#5c1420,#123524 60%,#0b2a4a);border:1px solid rgba(232,199,102,.75);box-shadow:0 24px 55px rgba(20,25,45,.32)}
+  .memory-game[hidden]{display:none}
+  .memory-in{border:1px solid rgba(255,233,168,.5);border-radius:20px;padding:22px;text-align:center}
+  .memory-in h2{margin:0 0 4px;color:#fff;font-size:clamp(26px,4vw,38px)}
+  .memory-in p{color:#ffe9a8;font-weight:600}
+  .memory-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px auto;max-width:560px}
+  .memory-card{aspect-ratio:3/4;border-radius:16px;border:2px solid #e8c766;cursor:pointer;font-size:clamp(30px,7vw,52px);background:linear-gradient(160deg,#c52b34,#8e1d23);color:#fff;transition:transform .2s}
+  .memory-card.flipped{background:linear-gradient(160deg,#fff7dc,#f2d98c);transform:rotateY(180deg)}
+  .memory-card.matched{background:linear-gradient(160deg,#b7f0c5,#57b877);cursor:default}
+  .memory-controls button{appearance:none;cursor:pointer;border-radius:999px;padding:11px 22px;font:800 16px Jost,system-ui,sans-serif;border:1px solid #e8c766;color:#5c1420;background:linear-gradient(180deg,#fff7dc,#f2d98c);margin:4px}
+  </style>
+  <section class="memory-game" id="memory-game" aria-labelledby="memory-title" hidden>
+    <div class="memory-in">
+      <h2 id="memory-title">💅 Nail Memory Match</h2>
+      <p>Match all 6 pairs! Moves: <b id="memory-moves">0</b> · Pairs: <b id="memory-pairs">0</b>/6</p>
+      <div class="memory-grid" id="memory-grid"></div>
+      <div class="memory-controls">
+        <button id="memory-restart" type="button">🔀 Shuffle &amp; Play Again</button>
+        <button id="memory-close" type="button">✕ Close Game</button>
+      </div>
+      <p id="memory-status" role="status" aria-live="polite">Tap a card to start!</p>
+    </div>
+  </section>
+  <script>
+  (function(){
+    var icons=['💅','🎄','❄️','🎁','⭐','🍬'],grid=document.getElementById('memory-grid'),
+    movesEl=document.getElementById('memory-moves'),pairsEl=document.getElementById('memory-pairs'),
+    status=document.getElementById('memory-status'),panel=document.getElementById('memory-game'),
+    openBtn=document.getElementById('memory-open'),first=null,lock=false,moves=0,pairs=0;
+    function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t;}return a;}
+    function build(){
+      first=null;lock=false;moves=0;pairs=0;movesEl.textContent=0;pairsEl.textContent=0;
+      status.textContent='Tap a card to start!';grid.innerHTML='';
+      shuffle(icons.concat(icons)).forEach(function(icon){
+        var b=document.createElement('button');b.type='button';b.className='memory-card';
+        b.textContent='✨';b.dataset.icon=icon;b.setAttribute('aria-label','Hidden card');
+        b.addEventListener('click',function(){
+          if(lock||b.classList.contains('flipped'))return;
+          b.classList.add('flipped');b.textContent=icon;
+          if(!first){first=b;return;}
+          moves++;movesEl.textContent=moves;
+          if(first.dataset.icon===icon){
+            first.classList.add('matched');b.classList.add('matched');first=null;pairs++;pairsEl.textContent=pairs;
+            status.textContent=pairs===6?('🎉 You matched all 6 pairs in '+moves+' moves! Beautiful nails, beautiful memory! 💅'):'Matched! 🎉';
+          }else{
+            lock=true;var f=first;first=null;
+            setTimeout(function(){f.classList.remove('flipped');f.textContent='✨';b.classList.remove('flipped');b.textContent='✨';lock=false;},750);
+          }
+        });
+        grid.appendChild(b);
+      });
+    }
+    openBtn.addEventListener('click',function(){
+      panel.hidden=!panel.hidden;openBtn.setAttribute('aria-expanded',String(!panel.hidden));
+      if(!panel.hidden){build();panel.scrollIntoView({behavior:'smooth',block:'center'});}
+    });
+    document.getElementById('memory-restart').addEventListener('click',build);
+    document.getElementById('memory-close').addEventListener('click',function(){panel.hidden=true;openBtn.setAttribute('aria-expanded','false');});
+  })();
+  </script>
 
   <!-- TRENDING NAIL DESIGNS — Christmas week, updated Dec 21, 2026 -->
   <section id="trending">
