@@ -578,6 +578,8 @@
         <p class="mini-game-hint">Move the basket, catch the falling snow, and score points. It gets faster and faster — but dodge the big ice rocks — each hit costs 1 life, 3 hits and the basket tears!</p>
         <p style="margin-top:14px"><button class="mini-game-btn" id="memory-open" type="button" aria-expanded="false" aria-controls="memory-game">💅 Mini Game 2 — Nail Memory Match! 🎄</button></p>
         <p class="mini-game-hint">Flip the cards and match all 6 nail pairs. Fewer moves, better score!</p>
+        <p style="margin-top:14px"><button class="mini-game-btn" id="sheep-open" type="button" aria-expanded="false" aria-controls="sheep-game">🐑 Mini Game 3 — Catch the Sheep! 🧺</button></p>
+        <p class="mini-game-hint">Rescue the falling sheep in your basket — dodge the rocks, each rock costs 1 life!</p>
       </div>
       <p class="xmas-foot">1075 Buckhead Crossing, Suite 120, Woodstock, GA 30189 · <a href="tel:+16784451242">(678) 445-1242</a><br />Mon–Sat 10 AM–7 PM · Closed Sundays · Walk-ins welcome</p>
     </div>
@@ -673,6 +675,71 @@
     });
     document.getElementById('memory-restart').addEventListener('click',build);
     document.getElementById('memory-close').addEventListener('click',function(){panel.hidden=true;openBtn.setAttribute('aria-expanded','false');});
+  })();
+  </script>
+
+  <!-- MINI GAME 3: CATCH THE SHEEP -->
+  <section class="memory-game" id="sheep-game" aria-labelledby="sheep-title" hidden>
+    <div class="memory-in">
+      <h2 id="sheep-title">🐑 Catch the Sheep</h2>
+      <p>Rescue sheep in the basket! Big sheep +10 · Medium sheep +20 · Small sheep +30 · Golden sheep +50 · Black sheep or rock hit = −1 life, 3 hits = Game Over!</p>
+      <p>Score: <b id="sheep-score">0</b> · Lives: <b id="sheep-lives">❤️❤️❤️</b> · Best: <b id="sheep-best">0</b></p>
+      <canvas id="sheep-canvas" width="720" height="420" style="width:100%;max-width:720px;height:auto;background:linear-gradient(180deg,#bfe3ff,#eaf7ff 60%,#cdeac0);border-radius:16px;touch-action:none" aria-label="Catch the sheep game. Move basket with mouse, finger or arrow keys."></canvas>
+      <div class="memory-controls">
+        <button id="sheep-start" type="button">▶ Play Again</button>
+        <button id="sheep-close" type="button">✕ Close Game</button>
+      </div>
+      <p id="sheep-status" role="status" aria-live="polite">Move the basket to rescue the sheep!</p>
+    </div>
+  </section>
+  <script>
+  (function(){
+    var panel=document.getElementById('sheep-game'),openBtn=document.getElementById('sheep-open'),
+    canvas=document.getElementById('sheep-canvas'),ctx=canvas.getContext('2d'),
+    scoreEl=document.getElementById('sheep-score'),livesEl=document.getElementById('sheep-lives'),
+    bestEl=document.getElementById('sheep-best'),status=document.getElementById('sheep-status'),
+    img=new Image();img.src='assets/sheep-game.webp';
+    var basketX=360,items=[],score=0,lives=3,best=0,running=false,last=0,spawn=0,speed=1,keys={};
+    function hud(){scoreEl.textContent=score;livesEl.textContent='❤️'.repeat(Math.max(lives,0))||'💔';bestEl.textContent=best;}
+    function reset(){items=[];score=0;lives=3;speed=1;running=true;spawn=0;status.textContent='Rescue the sheep! 🐑';hud();}
+    function loop(t){
+      if(!running||panel.hidden)return;
+      var dt=Math.min((t-last)/16.7,3);last=t;spawn-=dt;
+      if(spawn<=0){spawn=Math.max(28-speed*4,12);
+        var r=Math.random();
+        var sz=r<0.15?0:(r<0.45?96:(r<0.75?68:44));
+        items.push({x:40+Math.random()*640,y:-60,vy:(2+Math.random()*2)*speed,type:r<0.12?'rock':(r<0.24?'black':(r<0.36?'gold':'sheep')),size:sz||68,pts:sz>=96?10:(sz>=68?20:30)});}
+      speed=1+score/300;
+      if(keys.left)basketX-=9*dt;if(keys.right)basketX+=9*dt;
+      basketX=Math.max(55,Math.min(665,basketX));
+      ctx.clearRect(0,0,720,420);
+      ctx.font='54px serif';ctx.textAlign='center';
+      items=items.filter(function(it){
+        it.y+=it.vy*dt;
+        if(it.type==='rock'){ctx.fillText('🪨',it.x,it.y);}
+        else if(img.complete&&img.naturalWidth){ctx.save();if(it.type==='gold'){ctx.shadowColor='gold';ctx.shadowBlur=24;}if(it.type==='black')ctx.filter='brightness(0.25) contrast(1.2)';ctx.drawImage(img,it.x-it.size/2,it.y-it.size,it.size,it.size);ctx.restore();}
+        else ctx.fillText('🐑',it.x,it.y);
+        if(it.y>372&&it.y<420&&Math.abs(it.x-basketX)<62){
+          if(it.type==='rock'||it.type==='black'){lives--;status.textContent=(it.type==='black'?'🖤 Black sheep! −1 life — ':'🪨 Ouch! Rock hit — ')+lives+' lives left!';
+            if(lives<=0){running=false;best=Math.max(best,score);status.textContent='💔 Game Over! Score '+score+'. Play again?';}}
+          else{var p=it.type==='gold'?50:it.pts;score+=p;status.textContent=it.type==='gold'?'✨ Golden sheep rescued +50!':('🐑 '+(it.size>=96?'Big':(it.size>=68?'Medium':'Small'))+' sheep rescued +'+p+'!');}
+          hud();return false;
+        }
+        return it.y<460;
+      });
+      ctx.font='64px serif';ctx.fillText('🧺',basketX,412);
+      requestAnimationFrame(loop);
+    }
+    function move(e){var r=canvas.getBoundingClientRect(),x=(e.touches?e.touches[0].clientX:e.clientX);basketX=(x-r.left)/r.width*720;}
+    canvas.addEventListener('pointermove',move);canvas.addEventListener('pointerdown',move);
+    canvas.addEventListener('touchmove',function(e){e.preventDefault();move(e);},{passive:false});
+    document.addEventListener('keydown',function(e){if(panel.hidden)return;if(e.key==='ArrowLeft')keys.left=true;if(e.key==='ArrowRight')keys.right=true;});
+    document.addEventListener('keyup',function(e){if(e.key==='ArrowLeft')keys.left=false;if(e.key==='ArrowRight')keys.right=false;});
+    openBtn.addEventListener('click',function(){panel.hidden=!panel.hidden;openBtn.setAttribute('aria-expanded',String(!panel.hidden));
+      if(!panel.hidden){reset();last=performance.now();requestAnimationFrame(loop);panel.scrollIntoView({behavior:'smooth',block:'center'});}else running=false;});
+    document.getElementById('sheep-start').addEventListener('click',function(){reset();last=performance.now();requestAnimationFrame(loop);});
+    document.getElementById('sheep-close').addEventListener('click',function(){panel.hidden=true;running=false;openBtn.setAttribute('aria-expanded','false');});
+    hud();
   })();
   </script>
 
