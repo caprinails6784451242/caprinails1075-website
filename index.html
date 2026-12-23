@@ -616,26 +616,33 @@
   </section>
 
 
-  <!-- MINI GAME 2: NAIL MEMORY MATCH -->
+  <!-- MINI GAME 2: NAIL MEMORY MATCH — 5 levels -->
   <style>
-  .memory-game{max-width:760px;margin:22px auto 10px;padding:10px;border-radius:28px;color:#fff;background:linear-gradient(135deg,#5c1420,#123524 60%,#0b2a4a);border:1px solid rgba(232,199,102,.75);box-shadow:0 24px 55px rgba(20,25,45,.32)}
+  .memory-game{max-width:820px;margin:22px auto 10px;padding:10px;border-radius:28px;color:#fff;background:linear-gradient(135deg,#5c1420,#123524 60%,#0b2a4a);border:1px solid rgba(232,199,102,.75);box-shadow:0 24px 55px rgba(20,25,45,.32);position:relative;overflow:hidden}
   .memory-game[hidden]{display:none}
-  .memory-in{border:1px solid rgba(255,233,168,.5);border-radius:20px;padding:22px;text-align:center}
+  .memory-in{border:1px solid rgba(255,233,168,.5);border-radius:20px;padding:22px;text-align:center;position:relative}
   .memory-in h2{margin:0 0 4px;color:#fff;font-size:clamp(26px,4vw,38px)}
   .memory-in p{color:#ffe9a8;font-weight:600}
-  .memory-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px auto;max-width:560px}
-  .memory-card{aspect-ratio:3/4;border-radius:16px;border:2px solid #e8c766;cursor:pointer;font-size:clamp(30px,7vw,52px);background:linear-gradient(160deg,#c52b34,#8e1d23);color:#fff;transition:transform .2s}
-  .memory-card.flipped{background:linear-gradient(160deg,#fff7dc,#f2d98c);transform:rotateY(180deg)}
+  .memory-grid{display:grid;gap:10px;margin:18px auto;max-width:600px}
+  .memory-card{aspect-ratio:3/4;border-radius:14px;border:2px solid #e8c766;cursor:pointer;font-size:clamp(24px,6vw,46px);background:linear-gradient(160deg,#c52b34,#8e1d23);color:#fff;transition:transform .2s}
+  .memory-card.flipped{background:linear-gradient(160deg,#fff7dc,#f2d98c)}
   .memory-card.matched{background:linear-gradient(160deg,#b7f0c5,#57b877);cursor:default}
   .memory-controls button{appearance:none;cursor:pointer;border-radius:999px;padding:11px 22px;font:800 16px Jost,system-ui,sans-serif;border:1px solid #e8c766;color:#5c1420;background:linear-gradient(180deg,#fff7dc,#f2d98c);margin:4px}
+  .confetti{position:absolute;top:-20px;width:10px;height:16px;pointer-events:none;animation:confFall 2.8s ease-in forwards;z-index:5}
+  @keyframes confFall{to{transform:translateY(720px) rotate(720deg);opacity:.2}}
+  .trophy{font-size:96px;animation:trophyPop .8s ease}
+  @keyframes trophyPop{0%{transform:scale(.2)}60%{transform:scale(1.25)}100%{transform:scale(1)}}
   </style>
   <section class="memory-game" id="memory-game" aria-labelledby="memory-title" hidden>
-    <div class="memory-in">
+    <div class="memory-in" id="memory-in">
       <h2 id="memory-title">💅 Nail Memory Match</h2>
-      <p>Match all 6 pairs! Moves: <b id="memory-moves">0</b> · Pairs: <b id="memory-pairs">0</b>/6</p>
+      <p>Level <b id="memory-level">1</b>/5 · <span id="memory-gridlabel">3×3</span> · Score: <b id="memory-score">0</b> · Total: <b id="memory-total">0</b></p>
+      <p>Correct match +20 (streak bonus +5 each) · Wrong flip −1 · Moves: <b id="memory-moves">0</b> · Pairs: <b id="memory-pairs">0</b></p>
       <div class="memory-grid" id="memory-grid"></div>
+      <div id="memory-summary" role="status" aria-live="polite"></div>
       <div class="memory-controls">
-        <button id="memory-restart" type="button">🔀 Shuffle &amp; Play Again</button>
+        <button id="memory-next" type="button" hidden>▶ Next Level</button>
+        <button id="memory-restart" type="button">🔀 Restart Level 1</button>
         <button id="memory-close" type="button">✕ Close Game</button>
       </div>
       <p id="memory-status" role="status" aria-live="polite">Tap a card to start!</p>
@@ -643,39 +650,77 @@
   </section>
   <script>
   (function(){
-    var icons=['💅','🎄','❄️','🎁','⭐','🍬'],grid=document.getElementById('memory-grid'),
-    movesEl=document.getElementById('memory-moves'),pairsEl=document.getElementById('memory-pairs'),
-    status=document.getElementById('memory-status'),panel=document.getElementById('memory-game'),
-    openBtn=document.getElementById('memory-open'),first=null,lock=false,moves=0,pairs=0;
+    var icons=['💅','🎄','❄️','🎁','⭐','🍬','🔔','🦌','⛄','🎅','🕯️','🍪'],
+    levels=[{r:3,c:3},{r:3,c:4},{r:4,c:4},{r:4,c:5},{r:5,c:5}],
+    grid=document.getElementById('memory-grid'),panel=document.getElementById('memory-game'),
+    openBtn=document.getElementById('memory-open'),status=document.getElementById('memory-status'),
+    summary=document.getElementById('memory-summary'),nextBtn=document.getElementById('memory-next'),
+    level=0,score=0,total=0,moves=0,pairs=0,need=0,first=null,lock=false,streak=0,results=[];
+    function el(id){return document.getElementById(id);}
     function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t;}return a;}
+    function hud(){el('memory-level').textContent=level+1;el('memory-gridlabel').textContent=levels[level].r+'×'+levels[level].c;
+      el('memory-score').textContent=score;el('memory-total').textContent=total;
+      el('memory-moves').textContent=moves;el('memory-pairs').textContent=pairs+'/'+need;}
+    function confetti(n){var box=el('memory-in'),cols=['#e8c766','#c52b34','#57b877','#fff','#7ec8ff','#ff9ecf'];
+      for(var i=0;i<n;i++){var d=document.createElement('div');d.className='confetti';
+        d.style.left=Math.random()*100+'%';d.style.background=cols[i%cols.length];
+        d.style.animationDelay=(Math.random()*0.7)+'s';box.appendChild(d);
+        (function(x){setTimeout(function(){x.remove();},3800);})(d);}}
     function build(){
-      first=null;lock=false;moves=0;pairs=0;movesEl.textContent=0;pairsEl.textContent=0;
-      status.textContent='Tap a card to start!';grid.innerHTML='';
-      shuffle(icons.concat(icons)).forEach(function(icon){
-        var b=document.createElement('button');b.type='button';b.className='memory-card';
-        b.textContent='✨';b.dataset.icon=icon;b.setAttribute('aria-label','Hidden card');
+      var L=levels[level],cells=L.r*L.c;need=Math.floor(cells/2);
+      first=null;lock=false;moves=0;pairs=0;score=0;streak=0;summary.innerHTML='';nextBtn.hidden=true;
+      grid.style.gridTemplateColumns='repeat('+L.c+',1fr)';grid.innerHTML='';
+      var deck=shuffle(icons.slice(0,need).concat(icons.slice(0,need)));
+      if(cells%2===1)deck.splice(Math.floor(cells/2),0,'👑');
+      status.textContent='Level '+(level+1)+' — match '+need+' pairs!'+(cells%2?' The 👑 in the middle is a free bonus card.':'');
+      deck.forEach(function(icon){
+        var b=document.createElement('button');b.type='button';b.className='memory-card';b.dataset.icon=icon;
+        if(icon==='👑'){b.classList.add('flipped','matched');b.textContent='👑';}
+        else b.textContent='✨';
         b.addEventListener('click',function(){
           if(lock||b.classList.contains('flipped'))return;
           b.classList.add('flipped');b.textContent=icon;
           if(!first){first=b;return;}
-          moves++;movesEl.textContent=moves;
+          moves++;
           if(first.dataset.icon===icon){
-            first.classList.add('matched');b.classList.add('matched');first=null;pairs++;pairsEl.textContent=pairs;
-            status.textContent=pairs===6?('🎉 You matched all 6 pairs in '+moves+' moves! Beautiful nails, beautiful memory! 💅'):'Matched! 🎉';
+            streak++;var pts=20+(streak-1)*5;score+=pts;total+=pts;
+            first.classList.add('matched');b.classList.add('matched');first=null;pairs++;
+            status.textContent='Matched! +'+pts+' points 🎉'+(streak>1?' Streak ×'+streak+'!':'');
+            if(pairs===need)winLevel();
           }else{
-            lock=true;var f=first;first=null;
+            streak=0;score-=1;total-=1;lock=true;var f=first;first=null;
+            status.textContent='Wrong flip −1 point. Remember those cards!';
             setTimeout(function(){f.classList.remove('flipped');f.textContent='✨';b.classList.remove('flipped');b.textContent='✨';lock=false;},750);
           }
+          hud();
         });
         grid.appendChild(b);
       });
+      hud();
     }
-    openBtn.addEventListener('click',function(){
-      panel.hidden=!panel.hidden;openBtn.setAttribute('aria-expanded',String(!panel.hidden));
-      if(!panel.hidden){build();panel.scrollIntoView({behavior:'smooth',block:'center'});}
-    });
-    document.getElementById('memory-restart').addEventListener('click',build);
-    document.getElementById('memory-close').addEventListener('click',function(){panel.hidden=true;openBtn.setAttribute('aria-expanded','false');});
+    function winLevel(){
+      results[level]={score:score,moves:moves};
+      var lines=results.map(function(r,i){return r?('Level '+(i+1)+': '+r.score+' pts ('+r.moves+' moves)'):'';}).filter(Boolean).join(' · ');
+      if(level===4){
+        confetti(140);
+        summary.innerHTML='<div class="trophy">🏆</div><p style="font-size:22px">🎉 YOU WIN ALL 5 LEVELS! 🎉</p><p>'+lines+'</p><p style="font-size:20px">⭐ Final Total Score: '+total+' points ⭐</p>';
+        status.textContent='Champion! 🏆 Beautiful nails, beautiful memory!';
+        nextBtn.hidden=true;
+      }else{
+        confetti(70);
+        summary.innerHTML='<p style="font-size:20px">🎉 Level '+(level+1)+' complete!</p><p>'+lines+'</p><p>Running total: '+total+' points</p>';
+        status.textContent='Level won! Ready for Level '+(level+2)+'?';
+        nextBtn.textContent='▶ Next Level '+(level+2);nextBtn.hidden=false;
+      }
+    }
+    function restart(){level=0;total=0;results=[];build();}
+    openBtn.addEventListener('click',function(){panel.hidden=!panel.hidden;openBtn.setAttribute('aria-expanded',String(!panel.hidden));
+      if(!panel.hidden){restart();panel.scrollIntoView({behavior:'smooth',block:'center'});}});
+    nextBtn.addEventListener('click',function(){if(level<4){level++;build();}});
+    el('memory-restart').addEventListener('click',restart);
+    el('memory-close').addEventListener('click',function(){
+      if(pairs<need&&moves>0)summary.innerHTML='<p>Game summary — Level '+(level+1)+' unfinished: '+score+' pts, '+moves+' moves. Total so far: '+total+' points.</p>';
+      panel.hidden=true;openBtn.setAttribute('aria-expanded','false');});
   })();
   </script>
 
