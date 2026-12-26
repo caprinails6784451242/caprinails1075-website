@@ -15,7 +15,7 @@
 <meta property="og:url" content="https://caprinails1075.com/gallery.html" />
 <meta property="og:image" content="https://caprinails1075.com/assets/storefront.jpg" />
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"NailSalon","name":"Capri Nails","slogan":"Your nails, your style, our passion.","url":"https://caprinails1075.com/","telephone":"+1-678-445-1242","priceRange":"$5–$95","foundingDate":"2002","address":{"@type":"PostalAddress","streetAddress":"1075 Buckhead Crossing, Suite 120","addressLocality":"Woodstock","addressRegion":"GA","postalCode":"30189","addressCountry":"US"},"geo":{"@type":"GeoCoordinates","latitude":34.106239,"longitude":-84.541744},"openingHoursSpecification":[{"@type":"OpeningHoursSpecification","dayOfWeek":["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],"opens":"10:00","closes":"19:00"}],"sameAs":["https://www.facebook.com/profile.php?id=61595819837881","https://www.youtube.com/@CapriNails1075","https://www.instagram.com/caprinails1075/","https://www.tiktok.com/@capri.nails5"]}
+{"@context":"https://schema.org","@type":"NailSalon","name":"Capri Nails","slogan":"Your nails, your style, our passion.","url":"https://caprinails1075.com/","telephone":"+1-678-445-1242","priceRange":"$5–$95","foundingDate":"2002","address":{"@type":"PostalAddress","streetAddress":"1075 Buckhead Crossing, Suite 120","addressLocality":"Woodstock","addressRegion":"GA","postalCode":"30189","addressCountry":"US"},"geo":{"@type":"GeoCoordinates","latitude":34.106239,"longitude":-84.541744},"openingHoursSpecification":[{"@type":"OpeningHoursSpecification","dayOfWeek":["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],"opens":"09:30","closes":"19:00"}],"sameAs":["https://www.facebook.com/profile.php?id=61595819837881","https://www.youtube.com/@CapriNails1075","https://www.instagram.com/caprinails1075/","https://www.tiktok.com/@capri.nails5"]}
 </script>
 <title>Gallery — Capri Nails Woodstock, GA | Real Nail Work & Salon Photos</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -411,7 +411,7 @@
 <body>
 
 <div class="hours-bar">
-  <span class="hb-hours">Mon–Sat · 10 AM – 7 PM</span><span class="dot">•</span><span class="hb-closed-sun">Closed Sundays</span><span class="dot">•</span><span class="hb-walkins">Walk-ins welcome</span><span id="open-status" class="open-status is-closed" role="status" aria-live="polite"><span class="status-dot" aria-hidden="true"></span><span id="open-status-text">Mon–Sat · 10 AM – 7 PM</span></span>
+  <span class="hb-hours">Mon–Sat · 9:30 AM – 7 PM</span><span class="dot">•</span><span class="hb-closed-sun">Closed Sundays</span><span class="dot">•</span><span class="hb-walkins">Walk-ins welcome</span><span id="open-status" class="open-status is-closed" role="status" aria-live="polite"><span class="status-dot" aria-hidden="true"></span><span id="open-status-text">Mon–Sat · 9:30 AM – 7 PM</span></span>
 </div>
 
 <header class="topbar">
@@ -505,7 +505,7 @@
     <div>
       <div class="foot-name">Capri Nails</div>
       <p>1075 Buckhead Crossing, Suite 120, Woodstock, GA 30189 · <a href="tel:+16784451242">(678) 445-1242</a></p>
-      <p>Mon–Sat 10 AM – 7 PM · Closed Sundays</p>
+      <p>Mon–Sat 9:30 AM – 7 PM · Closed Sundays</p>
     </div>
     <div>
       <p><a href="https://www.facebook.com/profile.php?id=61595819837881" target="_blank" rel="noopener">Facebook Page</a> · <a href="https://www.youtube.com/@CapriNails1075" target="_blank" rel="noopener">YouTube</a> · <a href="https://www.instagram.com/caprinails1075/" target="_blank" rel="noopener">Instagram</a> · <a href="https://www.tiktok.com/@capri.nails5" target="_blank" rel="noopener">TikTok</a></p>
@@ -523,7 +523,7 @@
 <script>
   // Live date/time + open/closed status in salon time (America/New_York):
   // e.g. "Wednesday, December 9, 2026 · 2:17 PM EST · Open Now · Closes 7 PM"
-  // Mon-Sat 10 AM-7 PM open, Sunday closed. Updates every minute.
+  // Mon-Sat 9:30 AM-7 PM open, Sunday closed. Updates every minute.
   (function () {
     var badge = document.getElementById('open-status');
     var text = document.getElementById('open-status-text');
@@ -538,7 +538,7 @@
       }).formatToParts(now).forEach(function (p) { parts[p.type] = p.value; });
       var day = days[parts.weekday];
       var mins = (parseInt(parts.hour, 10) % 24) * 60 + parseInt(parts.minute, 10);
-      var open = day !== 0 && mins >= 600 && mins < 1140;
+      var open = day !== 0 && mins >= 570 && mins < 1140;
       var dateLine = new Intl.DateTimeFormat('en-US', {
         timeZone: 'America/New_York', weekday: 'long',
         month: 'long', day: 'numeric', year: 'numeric'
@@ -552,13 +552,13 @@
       if (open) {
         state = 'Open Now'; detail = 'Closes 7 PM';
       } else if (day === 0) {
-        state = 'Closed'; detail = 'Opens Monday 10 AM';
-      } else if (mins < 600) {
-        state = 'Closed'; detail = 'Opens Today 10 AM';
+        state = 'Closed'; detail = 'Opens Monday 9:30 AM';
+      } else if (mins < 570) {
+        state = 'Closed'; detail = 'Opens Today 9:30 AM';
       } else if (day === 6) {
-        state = 'Closed'; detail = 'Opens Monday 10 AM';
+        state = 'Closed'; detail = 'Opens Monday 9:30 AM';
       } else {
-        state = 'Closed'; detail = 'Opens Tomorrow 10 AM';
+        state = 'Closed'; detail = 'Opens Tomorrow 9:30 AM';
       }
       // Colored segments: date purple, time deep pink, detail burnt orange;
       // only "Open Now" is blue and only "Closed" is red.
